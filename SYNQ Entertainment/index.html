@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNQ CMS — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bk:#080808;--dp:#0d0d0d;--cd:#111;--sd:#181818;--gd:#D4A017;--gl:#F0C040;--rd:#E63012;--gr:#22C55E;--wh:#F5F0E8;--mt:#666;--br:rgba(212,160,23,.15);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dp);color:var(--wh);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;}
+
+/* SIDEBAR */
+.sb{width:260px;background:var(--bk);border-right:1px solid var(--br);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;bottom:0;left:0;z-index:100;}
+.sb-logo{padding:28px 24px;border-bottom:1px solid var(--br);}
+.sb-logo h1{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:var(--gd);}
+.sb-logo h1 span{color:var(--wh);}
+.sb-logo p{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mt);margin-top:4px;text-transform:uppercase;}
+.sb-nav{flex:1;overflow-y:auto;padding:16px 0;}
+.sb-section{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;padding:12px 24px 6px;}
+.sb-link{display:flex;align-items:center;gap:12px;padding:12px 24px;font-size:13px;font-weight:500;color:var(--mt);cursor:pointer;transition:all .2s;border-left:2px solid transparent;}
+.sb-link:hover{color:var(--wh);background:rgba(212,160,23,.04);}
+.sb-link.active{color:var(--gd);border-left-color:var(--gd);background:rgba(212,160,23,.06);}
+.sb-link .ico{width:20px;text-align:center;font-size:14px;}
+.sb-foot{padding:20px 24px;border-top:1px solid var(--br);}
+.sb-foot p{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;}
+.sb-foot span{color:var(--gr);}
+
+/* MAIN */
+.main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--bk);border-bottom:1px solid var(--br);padding:20px 36px;display:flex;justify-content:space-between;align-items:center;}
+.topbar h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.preview-btn{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:10px 20px;background:rgba(212,160,23,.1);border:1px solid var(--br);color:var(--gd);cursor:pointer;transition:all .2s;}
+.preview-btn:hover{background:rgba(212,160,23,.2);}
+.save-btn{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:10px 24px;background:var(--gd);color:var(--bk);border:none;cursor:pointer;font-weight:700;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));transition:background .2s;}
+.save-btn:hover{background:var(--gl);}
+.content{flex:1;padding:36px;overflow-y:auto;}
+.panel{display:none;}
+.panel.show{display:block;}
+
+/* DASHBOARD */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+.stat-card{background:var(--cd);padding:28px 24px;border-top:3px solid transparent;}
+.stat-card.g1{border-top-color:var(--gd);}
+.stat-card.g2{border-top-color:rgba(212,160,23,.5);}
+.stat-card.g3{border-top-color:rgba(230,48,18,.6);}
+.stat-card.g4{border-top-color:rgba(34,197,94,.5);}
+.sc-n{font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--gd);letter-spacing:2px;line-height:1;}
+.sc-l{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);margin-top:6px;text-transform:uppercase;}
+.dash-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;}
+.card{background:var(--cd);padding:28px;margin-bottom:0;}
+.card h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;margin-bottom:20px;color:var(--gd);}
+.ev-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.ev-item:last-child{border-bottom:none;}
+.ev-item-title{font-size:13px;font-weight:600;}
+.ev-item-sub{font-size:11px;color:var(--mt);font-family:'Space Mono',monospace;margin-top:2px;}
+.ev-status{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;}
+.ev-status.live{background:rgba(34,197,94,.1);color:var(--gr);border:1px solid rgba(34,197,94,.2);}
+.ev-status.draft{background:rgba(212,160,23,.1);color:var(--gd);border:1px solid rgba(212,160,23,.2);}
+.activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.activity-item:last-child{border-bottom:none;}
+.act-dot{width:8px;height:8px;border-radius:50%;background:var(--gd);flex-shrink:0;margin-top:4px;}
+.act-txt{font-size:13px;line-height:1.5;}
+.act-time{font-family:'Space Mono',monospace;font-size:9px;color:var(--mt);margin-top:2px;}
+
+/* FORMS */
+.form-section{background:var(--cd);padding:32px;margin-bottom:20px;}
+.form-section h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;margin-bottom:24px;color:var(--gd);border-bottom:1px solid var(--br);padding-bottom:16px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+.form-row.single{grid-template-columns:1fr;}
+.form-row.triple{grid-template-columns:1fr 1fr 1fr;}
+.fg{display:flex;flex-direction:column;gap:8px;}
+.fg label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;}
+.fg input,.fg textarea,.fg select{background:var(--bk);border:1px solid rgba(255,255,255,.08);color:var(--wh);padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:14px;transition:border-color .2s;outline:none;width:100%;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--gd);}
+.fg select option{background:var(--bk);}
+.fg textarea{resize:vertical;min-height:100px;}
+.fg .hint{font-size:11px;color:var(--mt);margin-top:2px;}
+
+/* IMAGE UPLOAD */
+.img-upload{border:2px dashed rgba(212,160,23,.2);background:rgba(212,160,23,.02);padding:32px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.img-upload:hover{border-color:var(--gd);background:rgba(212,160,23,.05);}
+.img-upload input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-upload-ico{font-size:36px;margin-bottom:12px;opacity:.4;}
+.img-upload-txt{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;}
+.img-upload-sub{font-size:12px;color:var(--mt);margin-top:6px;}
+.img-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:200px 200px;gap:12px;margin-top:16px;}
+.img-thumb{position:relative;background:var(--bk);overflow:hidden;}
+.img-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.img-thumb-del{position:absolute;top:6px;right:6px;background:rgba(230,48,18,.8);border:none;color:white;width:24px;height:24px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;}
+.img-thumb:hover .img-thumb-del{opacity:1;}
+.img-placeholder{background:var(--bk);border:1px dashed rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:border-color .2s;position:relative;overflow:hidden;}
+.img-placeholder:hover{border-color:rgba(212,160,23,.3);}
+.img-placeholder span{font-size:24px;opacity:.2;}
+.img-placeholder p{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;}
+
+/* ARTIST IMAGE UPLOAD */
+.artist-img-wrap{position:relative;width:100%;height:160px;background:var(--bk);border:2px dashed rgba(212,160,23,.2);overflow:hidden;margin-bottom:14px;transition:border-color .2s;}
+.artist-img-wrap:hover{border-color:rgba(212,160,23,.5);}
+.artist-img-preview{width:100%;height:100%;object-fit:cover;display:block;}
+.artist-img-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(8,8,8,.75);opacity:0;transition:opacity .2s;cursor:pointer;}
+.artist-img-wrap:hover .artist-img-overlay{opacity:1;}
+.artist-img-wrap.empty .artist-img-overlay{opacity:1;background:transparent;}
+.artist-img-overlay span{font-size:28px;}
+.artist-img-overlay p{font-family:"Space Mono",monospace;font-size:9px;letter-spacing:2px;color:var(--gd);text-transform:uppercase;}
+.artist-img-overlay .img-uploading{font-family:"Space Mono",monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;display:none;}
+.artist-img-wrap.uploading .artist-img-overlay .img-uploading{display:block;}
+.artist-img-wrap.uploading .artist-img-overlay .img-upload-prompt{display:none;}
+
+/* ARTISTS EDITOR */
+.artist-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.artist-ed-card{background:var(--sd);padding:24px;}
+.artist-ed-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.artist-ed-head h4{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;}
+.tag-badge{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--rd);border:1px solid rgba(230,48,18,.3);padding:3px 8px;}
+.stat-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+
+/* SPONSORS */
+.sponsor-tier{background:var(--sd);padding:24px;margin-bottom:12px;border-left:3px solid var(--br);}
+.sponsor-tier.t1{border-left-color:var(--gd);}
+.sponsor-tier.t2{border-left-color:rgba(212,160,23,.4);}
+.sponsor-tier.t3{border-left-color:rgba(212,160,23,.15);}
+.sponsor-tier-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.sponsor-tier-head h4{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;}
+.del-btn{background:rgba(230,48,18,.15);border:1px solid rgba(230,48,18,.2);color:var(--rd);width:30px;height:30px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* BOOKING LINKS */
+.booking-row{display:grid;grid-template-columns:160px 1fr auto;gap:12px;align-items:center;margin-bottom:12px;}
+.booking-label{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;}
+.booking-row input{background:var(--bk);border:1px solid rgba(255,255,255,.08);color:var(--wh);padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;}
+.booking-row input:focus{border-color:var(--gd);}
+.test-link{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--gr);padding:12px 16px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.test-link:hover{background:rgba(34,197,94,.18);}
+
+/* SETTINGS */
+.settings-section{background:var(--cd);padding:28px;margin-bottom:16px;}
+.settings-section h3{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;margin-bottom:20px;color:var(--gd);}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-info h4{font-size:14px;font-weight:600;margin-bottom:3px;}
+.toggle-info p{font-size:12px;color:var(--mt);}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:12px;transition:.3s;cursor:pointer;}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;background:var(--mt);border-radius:50%;bottom:3px;left:3px;transition:.3s;}
+.toggle input:checked+.toggle-slider{background:var(--gd);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px);background:var(--bk);}
+
+/* toast */
+.toast{position:fixed;bottom:32px;right:32px;background:var(--gd);color:var(--bk);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:14px 24px;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* import/export buttons */
+.import-btn{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:10px 20px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--gr);cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.import-btn:hover{background:rgba(34,197,94,.18);}
+.import-btn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.export-btn{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:10px 20px;background:rgba(212,160,23,.1);border:1px solid var(--br);color:var(--gd);cursor:pointer;transition:all .2s;}
+.export-btn:hover{background:rgba(212,160,23,.2);}
+
+/* add artist / sponsor buttons */
+.add-card-btn{background:rgba(212,160,23,.06);border:2px dashed rgba(212,160,23,.2);color:var(--gd);padding:28px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;width:100%;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.add-card-btn:hover{background:rgba(212,160,23,.12);border-color:var(--gd);}
+.remove-artist-btn{background:rgba(230,48,18,.12);border:1px solid rgba(230,48,18,.25);color:var(--rd);padding:6px 14px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.remove-artist-btn:hover{background:rgba(230,48,18,.25);}
+
+/* sponsor name rows */
+.sponsor-names-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.sponsor-name-row{display:flex;gap:8px;align-items:center;}
+.sponsor-name-row input{flex:1;background:var(--bk);border:1px solid rgba(255,255,255,.08);color:var(--wh);padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;}
+.sponsor-name-row input:focus{border-color:var(--gd);}
+.add-tier-btn{background:rgba(212,160,23,.06);border:2px dashed rgba(212,160,23,.2);color:var(--gd);padding:18px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;width:100%;margin-top:12px;transition:all .2s;}
+.add-tier-btn:hover{background:rgba(212,160,23,.12);border-color:var(--gd);}
+.remove-tier-btn{background:rgba(230,48,18,.12);border:1px solid rgba(230,48,18,.25);color:var(--rd);padding:5px 12px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;}
+.remove-tier-btn:hover{background:rgba(230,48,18,.25);}
+
+
+/* EVENT LIST ROWS */
+.ev-list-row{display:flex;align-items:center;gap:20px;background:var(--cd);padding:20px 24px;margin-bottom:6px;border-left:3px solid transparent;transition:all .2s;cursor:pointer;}
+.ev-list-row:hover{background:#171717;border-left-color:var(--gd);}
+.ev-list-row.featured-row{border-left-color:var(--gd);}
+.ev-list-date{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--gd);letter-spacing:1px;line-height:1;width:56px;flex-shrink:0;text-align:center;}
+.ev-list-month{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;text-align:center;}
+.ev-list-info{flex:1;}
+.ev-list-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;}
+.ev-list-sub{font-family:'Space Mono',monospace;font-size:10px;color:var(--mt);margin-top:3px;}
+.ev-list-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.ev-action-btn{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;cursor:pointer;border:none;transition:all .2s;}
+.ev-edit-btn{background:rgba(212,160,23,.1);border:1px solid var(--br);color:var(--gd);}
+.ev-edit-btn:hover{background:rgba(212,160,23,.2);}
+.ev-del-btn{background:rgba(230,48,18,.1);border:1px solid rgba(230,48,18,.2);color:var(--rd);}
+.ev-del-btn:hover{background:rgba(230,48,18,.2);}
+.ev-star-btn{background:none;border:1px solid rgba(255,255,255,.1);color:var(--mt);font-size:16px;padding:6px 10px;cursor:pointer;}
+.ev-star-btn.starred{color:var(--gd);border-color:var(--gd);}
+
+/* HELP */
+.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.help-card{background:var(--cd);padding:28px;}
+.help-card h4{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;margin-bottom:12px;color:var(--gd);}
+.help-card p{font-size:13px;color:rgba(245,240,232,.6);line-height:1.7;}
+.help-steps{display:flex;flex-direction:column;gap:12px;margin-top:16px;}
+.hs{display:flex;gap:14px;align-items:flex-start;}
+.hs-num{width:26px;height:26px;background:rgba(212,160,23,.15);border:1px solid var(--br);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gd);flex-shrink:0;}
+.hs-text{font-size:13px;color:rgba(245,240,232,.65);line-height:1.5;}
+.cms-note{background:rgba(212,160,23,.06);border:1px solid rgba(212,160,23,.15);padding:20px 24px;margin-bottom:24px;display:flex;gap:16px;align-items:flex-start;}
+.cms-note-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+.cms-note p{font-size:13px;color:rgba(245,240,232,.7);line-height:1.6;}
+.cms-note strong{color:var(--gd);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <h1>SYNQ<span> CMS</span></h1>
+    <p>Admin Dashboard</p>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Overview</div>
+    <div class="sb-link active" onclick="openPanel('dashboard', this)"><span class="ico">📊</span> Dashboard</div>
+
+    <div class="sb-section">Content</div>
+    <div class="sb-link" onclick="openPanel('events', this)"><span class="ico">🎤</span> Events</div>
+    <div class="sb-link" onclick="openPanel('artists', this)"><span class="ico">🎭</span> Artists</div>
+    <div class="sb-link" onclick="openPanel('gallery', this)"><span class="ico">🖼️</span> Gallery</div>
+    <div class="sb-link" onclick="openPanel('sponsors', this)"><span class="ico">🤝</span> Sponsors</div>
+    <div class="sb-link" onclick="openPanel('booking', this)"><span class="ico">🎟️</span> Booking Links</div>
+
+    <div class="sb-section">Site</div>
+    <div class="sb-link" onclick="openPanel('company', this)"><span class="ico">🏢</span> Company Info</div>
+    <div class="sb-link" onclick="openPanel('settings', this)"><span class="ico">⚙️</span> Settings</div>
+    <div class="sb-link" onclick="openPanel('help', this)"><span class="ico">❓</span> Help</div>
+  </nav>
+  <div class="sb-foot">
+    <p>Status: <span>● LIVE</span></p>
+    <p style="margin-top:4px;">synqentertainment.com</p>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <div class="topbar">
+    <h2 id="page-title">Dashboard</h2>
+    <div class="topbar-right">
+      <button class="preview-btn" onclick="window.open('index.html','_blank')">↗ Preview Site</button>
+      <button class="import-btn" title="Import SYNQ_CMS.xlsx">
+        ↑ Import XLSX
+        <input type="file" accept=".xlsx,.xls" onchange="importXLSX(this)">
+      </button>
+      <button class="export-btn" onclick="exportXLSX()">↓ Export XLSX</button>
+      <button class="save-btn" onclick="saveToLocal()">Save Changes</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="panel-dashboard" class="panel show">
+      <div class="cms-note">
+        <div class="cms-note-icon">💡</div>
+        <p><strong>Welcome to SYNQ CMS.</strong> Use the sidebar to manage all content on your website — no coding needed. Changes can be saved and pushed live at any time. Click <strong>Preview Site</strong> to see your changes before publishing.</p>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card g1"><div class="sc-n">1</div><div class="sc-l">Active Events</div></div>
+        <div class="stat-card g2"><div class="sc-n">3</div><div class="sc-l">Sponsor Tiers</div></div>
+        <div class="stat-card g3"><div class="sc-n">5</div><div class="sc-l">Gallery Images</div></div>
+        <div class="stat-card g4"><div class="sc-n">2</div><div class="sc-l">Booking Links Live</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="card">
+          <h3>Events</h3>
+          <div id="dash-events-list">
+            <div class="ev-item"><div><div class="ev-item-title" style="color:var(--mt);">Loading...</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <div class="activity-item"><div class="act-dot"></div><div><div class="act-txt">CMS loaded</div><div class="act-time">Just now</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EVENTS ── -->
+    <div id="panel-events" class="panel">
+
+      <!-- Events list view -->
+      <div id="events-list-view">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <div>
+            <h3 style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--gd);">All Events</h3>
+            <p style="font-size:13px;color:var(--mt);margin-top:4px;">Click an event to edit it. Use ★ to set the featured event shown on the homepage.</p>
+          </div>
+          <button class="save-btn" style="background:var(--gr);color:#000;" onclick="startNewEvent()">＋ Add New Event</button>
+        </div>
+        <div id="all-events-list">
+          <!-- populated by JS -->
+        </div>
+        <div id="no-events-msg" style="display:none;background:var(--cd);padding:48px;text-align:center;color:var(--mt);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;">
+          NO EVENTS YET — CLICK "ADD NEW EVENT" TO GET STARTED
+        </div>
+      </div>
+
+      <!-- Single event editor (hidden until an event is selected) -->
+      <div id="event-editor" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <button onclick="backToEventsList()" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--wh);padding:10px 20px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;">← Back to Events</button>
+          <div style="display:flex;gap:12px;">
+            <button class="save-btn" style="background:rgba(34,197,94,.15);color:var(--gr);border:1px solid rgba(34,197,94,.3);" onclick="window.open('event.html?id='+document.getElementById('ev-editing-id').value,'_blank')">↗ Preview Event Page</button>
+            <button class="save-btn" onclick="saveCurrentEvent()">Save Event</button>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 id="editor-title">Edit Event</h3>
+          <input type="hidden" id="ev-editing-id" value="">
+          <div class="form-row">
+            <div class="fg"><label>Event Name</label><input type="text" id="ev-name" data-field="event_name" placeholder="e.g. Rap Fest Pune 2026"/></div>
+            <div class="fg"><label>Sub-title / tagline</label><input type="text" id="ev-subtitle" placeholder="DIVINE × HANUMANKIND — First Time Together in Pune"/></div>
+          </div>
+          <div class="form-row triple">
+            <div class="fg"><label>Event Date</label><input type="date" id="ev-date"/></div>
+            <div class="fg"><label>Doors Open</label><input type="time" id="ev-doors" data-field="doors" value="17:00"/></div>
+            <div class="fg"><label>Show Starts</label><input type="time" id="ev-show" data-field="show_start" value="19:00"/></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label>Venue Name</label><input type="text" id="ev-venue" data-field="venue" placeholder="Venue name"/></div>
+            <div class="fg"><label>City</label><input type="text" id="ev-city" data-field="city" placeholder="Pune, Maharashtra"/></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label>Targeted Audience</label><input type="text" id="ev-capacity" data-field="capacity" placeholder="15,000+"/></div>
+            <div class="fg"><label>Age Policy</label><input type="text" id="ev-age" data-field="age_policy" placeholder="18+ · Valid ID Required"/></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label>Booking Link</label><input type="url" id="ev-link" data-field="booking_link" placeholder="https://bookmyshow.com/..."/></div>
+            <div class="fg"><label>Button Label</label><input type="text" id="ev-platform" data-field="booking_platform" placeholder="Book Tickets ↗"/></div>
+          </div>
+          <div class="form-row single">
+            <div class="fg"><label>Event Description</label><textarea id="ev-desc" style="min-height:80px;" placeholder="A brief description shown on the event page..."></textarea></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label>Status</label>
+              <select id="ev-status">
+                <option value="upcoming">Upcoming — Live on website</option>
+                <option value="past">Past — Show in past events</option>
+                <option value="draft">Draft — Hidden from website</option>
+                <option value="soldout">Sold Out — Show badge</option>
+              </select>
+            </div>
+            <div class="fg"><label>Featured Event?</label>
+              <select id="ev-featured">
+                <option value="yes">Yes — Show as featured (gold highlight)</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Artists for this event -->
+        <div class="form-section">
+          <h3>Artists</h3>
+          <p style="font-size:13px;color:var(--mt);margin-bottom:24px;line-height:1.6;">Add the performing artists for this event.</p>
+          <div class="artist-cards" id="artist-cards-container"></div>
+          <button class="add-card-btn" style="margin-top:16px;" onclick="addArtistCard()">＋ Add Artist</button>
+        </div>
+
+        <!-- Sponsors for this event -->
+        <div class="form-section">
+          <h3>Sponsor Tiers &amp; Brands</h3>
+          <div id="sponsor-tiers-container"></div>
+          <button class="add-tier-btn" onclick="addSponsorTier()">＋ Add Sponsor Tier</button>
+        </div>
+
+        <!-- Gallery for this event -->
+        <div class="form-section">
+          <h3>Gallery Photos</h3>
+          <p style="font-size:13px;color:var(--mt);margin-bottom:16px;line-height:1.6;">5 slots — slot 1 is the large left panel, slots 2–5 fill the right grid.</p>
+          <div class="img-grid" id="gallery-grid">
+            <div class="img-placeholder" style="grid-row:span 2;" onclick="triggerGalleryUpload(0)">
+              <input type="file" accept="image/*" style="display:none" onchange="handleGalleryUpload(this,0)">
+              <div id="gallery-preview-0" style="position:absolute;inset:0;background-size:cover;background-position:center;display:none;"></div>
+              <span>🖼️</span><p>SLOT 1 — Large</p>
+            </div>
+            <div class="img-placeholder" onclick="triggerGalleryUpload(1)">
+              <input type="file" accept="image/*" style="display:none" onchange="handleGalleryUpload(this,1)">
+              <div id="gallery-preview-1" style="position:absolute;inset:0;background-size:cover;background-position:center;display:none;"></div>
+              <span>📸</span><p>SLOT 2</p>
+            </div>
+            <div class="img-placeholder" onclick="triggerGalleryUpload(2)">
+              <input type="file" accept="image/*" style="display:none" onchange="handleGalleryUpload(this,2)">
+              <div id="gallery-preview-2" style="position:absolute;inset:0;background-size:cover;background-position:center;display:none;"></div>
+              <span>📸</span><p>SLOT 3</p>
+            </div>
+            <div class="img-placeholder" onclick="triggerGalleryUpload(3)">
+              <input type="file" accept="image/*" style="display:none" onchange="handleGalleryUpload(this,3)">
+              <div id="gallery-preview-3" style="position:absolute;inset:0;background-size:cover;background-position:center;display:none;"></div>
+              <span>📸</span><p>SLOT 4</p>
+            </div>
+            <div class="img-placeholder" onclick="triggerGalleryUpload(4)">
+              <input type="file" accept="image/*" style="display:none" onchange="handleGalleryUpload(this,4)">
+              <div id="gallery-preview-4" style="position:absolute;inset:0;background-size:cover;background-position:center;display:none;"></div>
+              <span>📸</span><p>SLOT 5</p>
+            </div>
+          </div>
+          <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;margin-top:16px;">JPG, PNG, WEBP · Max 5MB per image</p>
+        </div>
+
+      </div><!-- /event-editor -->
+    </div>
+
+    <!-- ── ARTISTS ── -->
+    <div id="panel-artists" class="panel">
+      <div class="form-section">
+        <h3>Artist Cards — Event Page</h3>
+        <p style="font-size:13px;color:var(--mt);margin-bottom:24px;line-height:1.6;">Add any number of artists. Each card maps to one row in the <strong style="color:var(--gd)">artist</strong> sheet. Import your XLSX to auto-fill, or add manually.</p>
+        <div class="artist-cards" id="artist-cards-container">
+          <!-- Populated dynamically -->
+        </div>
+        <button class="add-card-btn" style="margin-top:16px;" onclick="addArtistCard()">＋ Add Artist</button>
+      </div>
+    </div>
+
+    <!-- ── GALLERY ── (per-event gallery is in the event editor above) -->
+    <div id="panel-gallery" class="panel">
+      <div class="form-section">
+        <h3>Gallery</h3>
+        <p style="font-size:13px;color:var(--mt);line-height:1.6;">Gallery photos are managed per event. Go to <strong style="color:var(--gd)">Events → Edit Event → Gallery Photos</strong> to upload images for a specific event.</p>
+      </div>
+    </div>
+
+    <!-- ── SPONSORS ── -->
+    <div id="panel-sponsors" class="panel">
+      <div class="form-section">
+        <h3>Sponsor Section Title &amp; Intro</h3>
+        <div class="form-row">
+          <div class="fg"><label>Section Heading</label><input type="text" id="sp-heading" value="SPONSOR PACKAGES"/></div>
+          <div class="fg"><label>Intro Text</label><input type="text" id="sp-intro" value="Category exclusivity guaranteed. Only one brand per category."/></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h3>Sponsor Tiers &amp; Brands</h3>
+        <p style="font-size:13px;color:var(--mt);margin-bottom:24px;line-height:1.6;">Each tier maps to a <strong style="color:var(--gd)">tier</strong> value in the <strong style="color:var(--gd)">sponsers</strong> sheet. Add as many tiers and brand names per tier as needed. Import your XLSX to auto-fill.</p>
+        <div id="sponsor-tiers-container">
+          <!-- Populated dynamically -->
+        </div>
+        <button class="add-tier-btn" onclick="addSponsorTier()">＋ Add Sponsor Tier</button>
+      </div>
+    </div>
+
+    <!-- ── BOOKING LINKS ── -->
+    <div id="panel-booking" class="panel">
+      <div class="form-section">
+        <h3>Booking Link</h3>
+        <p style="font-size:13px;color:var(--mt);margin-bottom:24px;line-height:1.6;">This link powers all the Book Now buttons on the event page. Paste the live ticketing URL and test it before saving.</p>
+        <div class="booking-row">
+          <div class="booking-label">BOOK NOW</div>
+          <input type="url" data-field="booking_link" value="https://www.bookmyshow.com" placeholder="Paste ticketing URL (BookMyShow, District, etc.)"/>
+          <button class="test-link" onclick="testLink(this.previousElementSibling.value)">Test Link ↗</button>
+        </div>
+        <div style="margin-top:24px;padding:16px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.15);">
+          <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gr);text-transform:uppercase;">● Link is live — all Book Now buttons point here</p>
+        </div>
+      </div>
+      <div class="form-section">
+        <h3>Button Label</h3>
+        <p style="font-size:13px;color:var(--mt);margin-bottom:20px;">Customise the text shown on the Book Now button.</p>
+        <div class="form-row single">
+          <div class="fg"><label>Button Text</label><input type="text" data-field="booking_platform" value="Book Tickets ↗"/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMPANY INFO ── -->
+    <div id="panel-company" class="panel">
+      <div class="form-section">
+        <h3>Company Details</h3>
+        <div class="form-row">
+          <div class="fg"><label>Company Name</label><input type="text" value="SYNQ Wave"/></div>
+          <div class="fg"><label>Tagline</label><input type="text" value="Synq the energy. Amplify the Experience."/></div>
+        </div>
+        <div class="form-row single">
+          <div class="fg"><label>Company Description (About section)</label><textarea>SYNQ Wave is Pune's newest and most ambitious live event production company. Founded by Arth Sharma, we exist for one reason — to create live experiences that shake cities and move people.</textarea></div>
+        </div>
+        <div class="form-row single">
+          <div class="fg"><label>Company Description Paragraph 2</label><textarea>We handle everything from concept to execution: venue, talent, production, sponsorships, and crowd experience. Every SYNQ event is built to be the loudest, most talked-about night in the city.</textarea></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h3>Contact Information</h3>
+        <div class="form-row">
+          <div class="fg"><label>Contact Name</label><input type="text" value="Arth Sharma"/></div>
+          <div class="fg"><label>Title</label><input type="text" value="Co-Founder, SYNQ Wave"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Email</label><input type="email" value="arth@synqentertainment.com"/></div>
+          <div class="fg"><label>Phone</label><input type="tel" value="+91 95799 04883"/></div>
+        </div>
+        <div class="form-row single">
+          <div class="fg"><label>Location</label><input type="text" value="Pune, Maharashtra, India"/></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h3>Social Media Links</h3>
+        <p style="font-size:13px;color:var(--mt);margin-bottom:20px;line-height:1.6;">These links are saved to your site settings and power the Instagram/YouTube links in every page footer. Click <strong style="color:var(--gd)">Save Changes</strong> after updating.</p>
+        <div class="form-row">
+          <div class="fg"><label>Instagram URL</label><input type="url" id="social-instagram" placeholder="https://instagram.com/synqentertainment"/></div>
+          <div class="fg"><label>YouTube URL</label><input type="url" id="social-youtube" placeholder="https://youtube.com/@synqentertainment"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Twitter / X URL</label><input type="url" id="social-twitter" placeholder="https://twitter.com/synqentertainment"/></div>
+          <div class="fg"><label>Facebook URL</label><input type="url" id="social-facebook" placeholder="https://facebook.com/synqentertainment"/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div id="panel-settings" class="panel">
+      <div class="settings-section">
+        <h3>Site Visibility</h3>
+        <div class="toggle-row">
+          <div class="toggle-info"><h4>Site Live</h4><p>Turn off to put the site in maintenance mode</p></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><h4>Show Sponsor Packages</h4><p>Hide or show the sponsor packages section on the event page</p></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><h4>Show Gallery Section</h4><p>Hide gallery until photos are ready</p></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><h4>Show "Coming Soon" placeholder event</h4><p>Shows a "Next Event — Stay tuned" row in the events list</p></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>SEO &amp; Metadata</h3>
+        <div class="form-row single">
+          <div class="fg"><label>Site Title (browser tab)</label><input type="text" value="SYNQ Wave — Live Events Pune"/></div>
+        </div>
+        <div class="form-row single">
+          <div class="fg"><label>Meta Description (for Google)</label><textarea style="min-height:72px;">SYNQ Wave is Pune's premier live event company. Upcoming: Rap Fest Pune 2026 featuring DIVINE × Hanumankind.</textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HELP ── -->
+    <div id="panel-help" class="panel">
+      <div class="cms-note">
+        <div class="cms-note-icon">🛠️</div>
+        <p><strong>How this CMS works:</strong> This dashboard is the no-code interface for managing your website. Your developer will connect it to the live site so that any changes you make here are reflected instantly without touching any code.</p>
+      </div>
+      <div class="help-grid">
+        <div class="help-card">
+          <h4>Adding a New Event</h4>
+          <div class="help-steps">
+            <div class="hs"><div class="hs-num">1</div><div class="hs-text">Go to <strong>Events</strong> in the sidebar</div></div>
+            <div class="hs"><div class="hs-num">2</div><div class="hs-text">Click "Add New Event" and fill in the details</div></div>
+            <div class="hs"><div class="hs-num">3</div><div class="hs-text">Add artists, gallery photos, and booking links</div></div>
+            <div class="hs"><div class="hs-num">4</div><div class="hs-text">Set status to "Live" and click Save Changes</div></div>
+          </div>
+        </div>
+        <div class="help-card">
+          <h4>Updating the Booking Link</h4>
+          <div class="help-steps">
+            <div class="hs"><div class="hs-num">1</div><div class="hs-text">Go to <strong>Booking Links</strong> in the sidebar</div></div>
+            <div class="hs"><div class="hs-num">2</div><div class="hs-text">Paste the ticketing URL (BookMyShow, District, etc.)</div></div>
+            <div class="hs"><div class="hs-num">3</div><div class="hs-text">Click "Test Link" to confirm it opens correctly</div></div>
+            <div class="hs"><div class="hs-num">4</div><div class="hs-text">Export XLSX — all Book Now buttons update instantly</div></div>
+          </div>
+        </div>
+        <div class="help-card">
+          <h4>Uploading Artist Photos</h4>
+          <div class="help-steps">
+            <div class="hs"><div class="hs-num">1</div><div class="hs-text">Go to <strong>Artists</strong> in the sidebar</div></div>
+            <div class="hs"><div class="hs-num">2</div><div class="hs-text">Click the upload area under each artist card</div></div>
+            <div class="hs"><div class="hs-num">3</div><div class="hs-text">Choose a tall/portrait photo (min 800×1000px recommended)</div></div>
+            <div class="hs"><div class="hs-num">4</div><div class="hs-text">Click Save — the photo appears on the event page</div></div>
+          </div>
+        </div>
+        <div class="help-card">
+          <h4>Updating Sponsors</h4>
+          <div class="help-steps">
+            <div class="hs"><div class="hs-num">1</div><div class="hs-text">Go to <strong>Sponsors</strong> in the sidebar</div></div>
+            <div class="hs"><div class="hs-num">2</div><div class="hs-text">Add tiers and brand names for each tier</div></div>
+            <div class="hs"><div class="hs-num">3</div><div class="hs-text">Add or remove brands with the + and × buttons</div></div>
+            <div class="hs"><div class="hs-num">4</div><div class="hs-text">Save — packages update on the live event page</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <div class="help-card" style="background:var(--cd);">
+          <h4>Tell Your Developer</h4>
+          <p>Show your developer this CMS panel. They will need to: <strong style="color:var(--gd)">(1)</strong> Set up a backend (Supabase, Firebase, or similar) to store this data, <strong style="color:var(--gd)">(2)</strong> Connect the website's frontend to pull data dynamically, and <strong style="color:var(--gd)">(3)</strong> Wire the Save button to push changes live. Recommended tech stack: <strong>Next.js + Supabase + Vercel</strong> for fast, cheap, no-maintenance hosting.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<div class="toast" id="toast">✓ Changes Saved</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  SYNQ CMS — Supabase-powered Multi-Event System
+// ═══════════════════════════════════════════════════
+
+const SUPABASE_URL = 'https://ikfmdbuvptsxpctngodc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_A0MkIy8q4CNWhbiXU82Qjw_W2oyxUyX';
+
+const sbFetch = (path, opts = {}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+  ...opts,
+  headers: {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': opts.prefer || 'return=representation',
+    ...(opts.headers || {})
+  }
+});
+
+// ═══════════════════════════════════════════════════
+//  SYNQ CMS — Multi-Event System
+// ═══════════════════════════════════════════════════
+
+// ── Panel switching ──────────────────────────────
+const titles = {dashboard:'Dashboard',events:'Events',artists:'Artists',gallery:'Gallery',sponsors:'Sponsors',booking:'Booking Links',company:'Company Info',settings:'Settings',help:'Help'};
+function openPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('panel-' + id).classList.add('show');
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('page-title').textContent = titles[id] || id;
+  if (id === 'events') renderEventsList();
+}
+
+// ── Toast ────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || '✓ Saved';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ════════════════════════════════════════════════
+//  EVENTS STORE
+//  All events live in this array in memory.
+//  Each event: { id, name, subtitle, date, doors,
+//    show_start, venue, city, capacity, age_policy,
+//    booking_link, booking_platform, description,
+//    status, featured, artists[], sponsors[], gallery[] }
+// ════════════════════════════════════════════════
+let eventsStore = [];
+let editingEventId = null;
+
+function genId() { return 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+
+// ── Load all events from Supabase ────────────────
+async function loadEvents() {
+  try {
+    const res  = await sbFetch('events?order=date.asc');
+    const rows = await res.json();
+    console.log('loadEvents response:', res.status, rows);
+    if (!Array.isArray(rows)) {
+      console.error('Expected array, got:', rows);
+      showToast('⚠ Could not load events — check console');
+      return;
+    }
+    eventsStore = rows.map(r => ({
+      ...r,
+      artists:  typeof r.artists  === 'string' ? JSON.parse(r.artists  || '[]') : (r.artists  || []),
+      sponsors: typeof r.sponsors === 'string' ? JSON.parse(r.sponsors || '[]') : (r.sponsors || []),
+      gallery:  typeof r.gallery  === 'string' ? JSON.parse(r.gallery  || '[]') : (r.gallery  || []),
+    }));
+    console.log('Loaded', eventsStore.length, 'events from Supabase');
+  } catch(e) { console.error('loadEvents error:', e); showToast('⚠ Connection error'); }
+}
+
+// ── Upsert single event to Supabase ──────────────
+async function persistEvent(ev) {
+  const payload = {
+    ...ev,
+    artists:  JSON.stringify(ev.artists  || []),
+    sponsors: JSON.stringify(ev.sponsors || []),
+    gallery:  JSON.stringify(ev.gallery  || []),
+  };
+
+  // Use POST with Prefer: resolution=merge-duplicates for true upsert
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/events`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'resolution=merge-duplicates,return=minimal'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    console.error('persistEvent failed:', res.status, errText);
+    showToast('⚠ Save failed — check console');
+    throw new Error(errText);
+  }
+}
+
+// ── Delete event from Supabase ────────────────────
+async function deleteEventFromDB(id) {
+  await sbFetch(`events?id=eq.${id}`, { method: 'DELETE' });
+}
+
+// ── Render the events list view ──────────────────
+function renderEventsList() {
+  document.getElementById('events-list-view').style.display = '';
+  document.getElementById('event-editor').style.display = 'none';
+
+  const container = document.getElementById('all-events-list');
+  const noMsg = document.getElementById('no-events-msg');
+
+  if (!eventsStore.length) {
+    container.innerHTML = '';
+    noMsg.style.display = 'block';
+    return;
+  }
+  noMsg.style.display = 'none';
+
+  // Sort: upcoming first, then past, then draft
+  const order = { upcoming:0, soldout:1, past:2, draft:3 };
+  const sorted = [...eventsStore].sort((a,b) => (order[a.status]||0) - (order[b.status]||0) || (a.date||'').localeCompare(b.date||''));
+
+  container.innerHTML = sorted.map(ev => {
+    const d = ev.date ? new Date(ev.date) : null;
+    const day   = d ? d.getDate() : '—';
+    const month = d ? d.toLocaleDateString('en-IN',{month:'short',year:'numeric'}).toUpperCase() : '';
+    const statusColors = { upcoming:'color:var(--gr)', past:'color:var(--mt)', draft:'color:var(--gd)', soldout:'color:var(--rd)' };
+    const statusLabels = { upcoming:'● Upcoming', past:'Past', draft:'Draft', soldout:'● Sold Out' };
+    const isFeatured = ev.featured === 'yes';
+    return `
+      <div class="ev-list-row ${isFeatured ? 'featured-row' : ''}" onclick="editEvent('${ev.id}')">
+        <div>
+          <div class="ev-list-date">${day}</div>
+          <div class="ev-list-month">${month}</div>
+        </div>
+        <div class="ev-list-info">
+          <div class="ev-list-name">${ev.name || 'Untitled Event'}</div>
+          <div class="ev-list-sub">${ev.venue || ''}${ev.city ? ' · ' + ev.city : ''}</div>
+        </div>
+        <div class="ev-list-actions" onclick="event.stopPropagation()">
+          <span style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;${statusColors[ev.status]||''}">${statusLabels[ev.status]||''}</span>
+          <button class="ev-action-btn ev-star-btn ${isFeatured?'starred':''}" title="${isFeatured?'Remove featured':'Set as featured'}" onclick="toggleFeatured('${ev.id}')">★</button>
+          <button class="ev-action-btn ev-edit-btn" onclick="editEvent('${ev.id}')">Edit</button>
+          <button class="ev-action-btn ev-del-btn" onclick="deleteEvent('${ev.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Start a new blank event ──────────────────────
+async function startNewEvent() {
+  const newEv = {
+    id: genId(), name:'', subtitle:'', date:'', doors:'17:00', show_start:'19:00',
+    venue:'', city:'Pune, Maharashtra', capacity:'15,000+', age_policy:'18+ · Valid ID Required',
+    booking_link:'', booking_platform:'Book Tickets ↗', description:'',
+    status:'draft', featured:'no', artists:[], sponsors:[], gallery:[]
+  };
+  eventsStore.push(newEv);
+  // Don't save to Supabase yet — wait for user to fill in details and click Save Event
+  openEventEditor(newEv.id, true);
+}
+
+// ── Edit existing event ──────────────────────────
+function editEvent(id) { openEventEditor(id, false); }
+
+// ── Open the editor for a given event id ────────
+function openEventEditor(id, isNew) {
+  const ev = eventsStore.find(e => e.id === id);
+  if (!ev) return;
+  editingEventId = id;
+
+  document.getElementById('events-list-view').style.display = 'none';
+  document.getElementById('event-editor').style.display = 'block';
+  document.getElementById('editor-title').textContent = isNew ? 'New Event' : 'Edit — ' + (ev.name || 'Untitled');
+
+  // Fill form fields
+  document.getElementById('ev-editing-id').value = id;
+  document.getElementById('ev-name').value        = ev.name || '';
+  document.getElementById('ev-subtitle').value    = ev.subtitle || '';
+  document.getElementById('ev-date').value        = ev.date || '';
+  document.getElementById('ev-doors').value       = ev.doors || '17:00';
+  document.getElementById('ev-show').value        = ev.show_start || '19:00';
+  document.getElementById('ev-venue').value       = ev.venue || '';
+  document.getElementById('ev-city').value        = ev.city || '';
+  document.getElementById('ev-capacity').value    = ev.capacity || '';
+  document.getElementById('ev-age').value         = ev.age_policy || '';
+  document.getElementById('ev-link').value        = ev.booking_link || '';
+  document.getElementById('ev-platform').value    = ev.booking_platform || '';
+  document.getElementById('ev-desc').value        = ev.description || '';
+  document.getElementById('ev-status').value      = ev.status || 'draft';
+  document.getElementById('ev-featured').value    = ev.featured || 'no';
+
+  // Artists
+  const ac = document.getElementById('artist-cards-container');
+  ac.innerHTML = '';
+  artistCount = 0;
+  (ev.artists || []).forEach(a => addArtistCard(a));
+
+  // Sponsors
+  const sc = document.getElementById('sponsor-tiers-container');
+  sc.innerHTML = '';
+  tierCount = 0;
+  const tierMap = {};
+  const tierOrder = [];
+  (ev.sponsors || []).forEach(s => {
+    if (!tierMap[s.tier]) { tierMap[s.tier] = []; tierOrder.push(s.tier); }
+    if (s.name) tierMap[s.tier].push(s.name);
+  });
+  if (tierOrder.length) {
+    tierOrder.forEach(t => addSponsorTier({ tierName: t, brands: tierMap[t] }));
+  }
+
+  // Gallery previews
+  for (let i = 0; i < 5; i++) {
+    const preview = document.getElementById('gallery-preview-' + i);
+    if (preview) {
+      const img = (ev.gallery || [])[i];
+      if (img) { preview.style.backgroundImage = `url(${img})`; preview.style.display = 'block'; }
+      else { preview.style.backgroundImage = ''; preview.style.display = 'none'; }
+    }
+  }
+}
+
+// ── Save current event from form ─────────────────
+async function saveCurrentEvent() {
+  const id = document.getElementById('ev-editing-id').value;
+  const ev = eventsStore.find(e => e.id === id);
+  if (!ev) return;
+
+  ev.name        = document.getElementById('ev-name').value;
+  ev.subtitle    = document.getElementById('ev-subtitle').value;
+  ev.date        = document.getElementById('ev-date').value;
+  ev.doors       = document.getElementById('ev-doors').value;
+  ev.show_start  = document.getElementById('ev-show').value;
+  ev.venue       = document.getElementById('ev-venue').value;
+  ev.city        = document.getElementById('ev-city').value;
+  ev.capacity    = document.getElementById('ev-capacity').value;
+  ev.age_policy  = document.getElementById('ev-age').value;
+  ev.booking_link     = document.getElementById('ev-link').value;
+  ev.booking_platform = document.getElementById('ev-platform').value;
+  ev.description = document.getElementById('ev-desc').value;
+  ev.status      = document.getElementById('ev-status').value;
+  ev.featured    = document.getElementById('ev-featured').value;
+
+  // If setting this as featured, unfeatured all others
+  if (ev.featured === 'yes') {
+    const others = eventsStore.filter(e => e.id !== id && e.featured === 'yes');
+    for (const o of others) {
+      o.featured = 'no';
+      await persistEvent(o);
+    }
+  }
+
+  ev.artists  = collectArtists(id);
+  ev.sponsors = collectSponsors(id);
+
+  showToast('Saving...');
+  await persistEvent(ev);
+  document.getElementById('editor-title').textContent = 'Edit — ' + (ev.name || 'Untitled');
+  showToast('✓ Saved — live on website instantly');
+  updateDashboard();
+}
+
+// ── Back to list ─────────────────────────────────
+function backToEventsList() {
+  // If the event was never saved (no name), discard it silently
+  if (editingEventId) {
+    const ev = eventsStore.find(e => e.id === editingEventId);
+    if (ev && !ev.name) {
+      eventsStore = eventsStore.filter(e => e.id !== editingEventId);
+    }
+  }
+  editingEventId = null;
+  renderEventsList();
+}
+
+// ── Delete event ──────────────────────────────────
+async function deleteEvent(id) {
+  const ev = eventsStore.find(e => e.id === id);
+  if (!ev) return;
+  if (!confirm(`Delete "${ev.name || 'this event'}"? This cannot be undone.`)) return;
+  showToast('Deleting...');
+  await deleteEventFromDB(id);
+  eventsStore = eventsStore.filter(e => e.id !== id);
+  renderEventsList();
+  showToast('Event deleted');
+  updateDashboard();
+}
+
+// ── Toggle featured ───────────────────────────────
+async function toggleFeatured(id) {
+  const ev = eventsStore.find(e => e.id === id);
+  if (!ev) return;
+  showToast('Updating...');
+  if (ev.featured === 'yes') {
+    ev.featured = 'no';
+    await persistEvent(ev);
+  } else {
+    const others = eventsStore.filter(e => e.id !== id && e.featured === 'yes');
+    for (const o of others) { o.featured = 'no'; await persistEvent(o); }
+    ev.featured = 'yes';
+    await persistEvent(ev);
+  }
+  renderEventsList();
+  showToast(ev.featured === 'yes' ? `★ "${ev.name}" is now featured` : 'Featured removed');
+}
+
+// ── Generate event page HTML ──────────────────────
+function generateEventPage() {
+  saveCurrentEvent();
+  const id = document.getElementById('ev-editing-id').value;
+  const ev = eventsStore.find(e => e.id === id);
+  if (!ev) return;
+
+  const slug = (ev.name || 'event').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const d = ev.date ? new Date(ev.date) : null;
+  const dateFormatted = d ? d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : '';
+  const dateShort     = d ? d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : '';
+  const dateDay       = d ? d.getDate() : '';
+  const dateMonth     = d ? d.toLocaleDateString('en-IN',{month:'short',year:'numeric'}).toUpperCase() : '';
+  const nameParts = (ev.name||'').trim().split(' ');
+  const half = Math.ceil(nameParts.length/2);
+  const titleLine1 = nameParts.slice(0,half).join(' ');
+  const titleLine2 = nameParts.slice(half).join(' ');
+  const artistNames = (ev.artists||[]).map(a=>a.name).join(' × ');
+
+  const artistCardsHTML = (ev.artists||[]).map(a => `
+      <div class="art-card">
+        <div class="art-bg" style="background-image:url('${a.image||''}'),url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&auto=format&fit=crop');"></div>
+        <div class="art-body">
+          <div class="art-tag">${a.tag||''}</div>
+          <div class="art-name">${a.name||''}</div>
+          <div class="art-origin">${a.origin||''}</div>
+          <div class="art-stats">
+            ${a.s1v?`<div><div class="art-sn">${a.s1v}</div><div class="art-sl">${a.s1l}</div></div>`:''}
+            ${a.s2v?`<div><div class="art-sn">${a.s2v}</div><div class="art-sl">${a.s2l}</div></div>`:''}
+            ${a.s3v?`<div><div class="art-sn">${a.s3v}</div><div class="art-sl">${a.s3l}</div></div>`:''}
+            ${a.s4v?`<div><div class="art-sn">${a.s4v}</div><div class="art-sl">${a.s4l}</div></div>`:''}
+          </div>
+        </div>
+      </div>`).join('');
+
+  const tierMap = {}, tierOrder = [];
+  (ev.sponsors||[]).forEach(s => {
+    if (!tierMap[s.tier]) { tierMap[s.tier]=[]; tierOrder.push(s.tier); }
+    if (s.name) tierMap[s.tier].push(s.name);
+  });
+  const sponsorsHTML = tierOrder.map(tier =>
+    `<div class="sp-row">${(tierMap[tier]||[]).map(name =>
+      `<div class="sp-name"><span class="sp-tier-label">// ${tier}</span><span class="sp-brand">${name}</span></div>`
+    ).join('')}</div>`
+  ).join('');
+
+  const galleryHTML = (ev.gallery||[]).map((img,i) => img ? `
+      <div class="g-item${i===0?' tall':''}">
+        <img class="g-img" src="${img}" alt="Gallery ${i+1}"/>
+      </div>` : ''
+  ).join('');
+
+  // Hero watermark names
+  const wm1 = ev.artists && ev.artists[0] ? ev.artists[0].name : '';
+  const wm2 = ev.artists && ev.artists[1] ? ev.artists[1].name : '';
+
+  // Countdown target
+  const countdownTarget = ev.date && ev.doors
+    ? `new Date('${ev.date}T${ev.doors}:00')`
+    : `new Date('2099-01-01T00:00:00')`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${ev.name||'Event'} — SYNQ Wave</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#080808;--dp:#0d0d0d;--cd:#131313;--gd:#D4A017;--gl:#F0C040;--rd:#E63012;--wh:#F5F0E8;--mt:#666;--br:rgba(212,160,23,.15);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bk);color:var(--wh);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none;}
+.dot{width:9px;height:9px;background:var(--gd);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference;}
+.ring{width:34px;height:34px;border:1.5px solid var(--gd);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform .14s ease,width .22s,height .22s;transform:translate(-50%,-50%);}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;padding:22px 60px;background:rgba(8,8,8,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,160,23,.07);}
+.logo{display:flex;align-items:center;text-decoration:none;cursor:none;}
+.logo img{height:44px;width:auto;display:block;}
+.nl{display:flex;gap:32px;list-style:none;align-items:center;}
+.nl a{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mt);text-decoration:none;transition:color .2s;cursor:none;}
+.nl a:hover{color:var(--gd);}
+.nl .cta{background:var(--gd)!important;color:var(--bk)!important;padding:10px 22px;font-weight:700!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+.lbl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--gd);text-transform:uppercase;margin-bottom:16px;}
+.lbl::before{content:'// ';color:var(--rd);}
+.big{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,5vw,72px);line-height:1;letter-spacing:2px;margin-bottom:28px;}
+.pbtn{display:inline-flex;align-items:center;gap:12px;background:var(--gd);color:var(--bk);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:17px 34px;text-decoration:none;cursor:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:background .25s,transform .25s;}
+.pbtn:hover{background:var(--gl);transform:translateY(-2px);}
+.ldot{width:6px;height:6px;background:var(--rd);border-radius:50%;display:inline-block;flex-shrink:0;}
+@keyframes ldp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.7)}}.ldot{animation:ldp 1.5s ease-in-out infinite;}
+footer{background:var(--dp);border-top:1px solid var(--br);padding:36px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.fl{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:5px;color:var(--gd);}.fl span{color:var(--mt);}
+.fli{display:flex;gap:24px;list-style:none;}
+.fli a{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-decoration:none;text-transform:uppercase;transition:color .2s;cursor:none;}
+.fli a:hover{color:var(--gd);}
+.fcp{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(119,119,119,.4);}
+.fade{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s ease;}.fade.vis{opacity:1;transform:none;}
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden;padding-top:88px;}
+.h-half{position:relative;overflow:hidden;}
+.h-img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.35) saturate(.6);transition:all .6s;}
+.hero:hover .h-img{filter:brightness(.45) saturate(.8);}
+.h-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0%,rgba(8,8,8,.9) 100%),linear-gradient(to right,rgba(8,8,8,.6) 0%,transparent 40%);}
+.h-wm{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,14vw,200px);color:rgba(212,160,23,.04);letter-spacing:8px;white-space:nowrap;pointer-events:none;user-select:none;}
+.h-body{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:60px;}
+.h-badge{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--rd);text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;}
+.h-vs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,80px);color:var(--gd);z-index:10;text-shadow:0 0 40px rgba(212,160,23,.4);}
+.h-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,8vw,110px);line-height:.9;letter-spacing:3px;}
+.h-title .gold{color:var(--gd);}
+.h-meta{display:flex;gap:32px;margin-top:20px;flex-wrap:wrap;}
+.h-mi{display:flex;flex-direction:column;gap:3px;}
+.h-ml{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;}
+.h-mv{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--wh);}
+.h-cta{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap;}
+/* COUNTDOWN */
+.countdown{background:var(--dp);padding:60px;border-bottom:1px solid var(--br);display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;}
+.cd-title{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--mt);text-transform:uppercase;margin-bottom:8px;}
+.cd-sub{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,4vw,52px);letter-spacing:2px;}
+.cd-blocks{display:flex;gap:3px;}
+.cd-block{background:var(--bk);padding:20px 24px;text-align:center;min-width:90px;}
+.cd-n{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,6vw,72px);color:var(--gd);line-height:1;letter-spacing:2px;}
+.cd-l{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;margin-top:6px;}
+/* ARTISTS */
+.artists{padding:80px 60px;background:var(--bk);}
+.art-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:3px;margin-top:44px;}
+.art-card{position:relative;overflow:hidden;min-height:520px;}
+.art-bg{position:absolute;inset:0;background-size:cover;background-position:top center;filter:brightness(.4) saturate(.5);transition:all .5s;}
+.art-card:hover .art-bg{filter:brightness(.55) saturate(.8);transform:scale(1.03);}
+.art-body{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:40px 36px;background:linear-gradient(to top,rgba(8,8,8,.95) 0%,transparent 60%);}
+.art-tag{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--rd);text-transform:uppercase;margin-bottom:10px;}
+.art-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,5vw,72px);letter-spacing:3px;line-height:1;}
+.art-origin{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--mt);margin-top:8px;text-transform:uppercase;}
+.art-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:20px;}
+.art-stats>div{background:rgba(8,8,8,.7);padding:12px 14px;}
+.art-sn{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gd);letter-spacing:1px;line-height:1;}
+.art-sl{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;margin-top:2px;}
+/* GALLERY */
+.gallery{padding:80px 60px;background:var(--dp);}
+.g-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:260px 260px;gap:3px;margin-top:44px;}
+.g-item{overflow:hidden;position:relative;background:var(--cd);}
+.g-item.tall{grid-row:span 2;}
+.g-img{width:100%;height:100%;object-fit:cover;display:block;transition:all .4s;}
+.g-item:hover .g-img{filter:brightness(.85) saturate(1.1);transform:scale(1.04);}
+/* SPONSORS */
+.sponsors{padding:80px 60px;background:var(--bk);}
+.sp-wall{display:flex;flex-direction:column;gap:2px;margin-top:50px;}
+.sp-row{display:flex;gap:2px;}
+.sp-name{flex:1;background:var(--cd);padding:28px 32px;border-left:2px solid rgba(212,160,23,.08);transition:all .2s;}
+.sp-name:hover{background:#171717;border-left-color:var(--gd);color:var(--gd);}
+.sp-tier-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--mt);text-transform:uppercase;margin-bottom:10px;display:block;}
+.sp-brand{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,3vw,48px);letter-spacing:4px;display:block;}
+/* INFO */
+.info{padding:80px 60px;background:var(--dp);display:grid;grid-template-columns:1fr 1fr;gap:60px;}
+.info-row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:14px;gap:20px;}
+.info-row:last-child{border-bottom:none;}
+.info-row span:first-child{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;flex-shrink:0;}
+.info-row span:last-child{color:var(--wh);font-weight:500;text-align:right;}
+.book-cta{padding:80px 60px;background:var(--bk);display:flex;gap:40px;align-items:center;justify-content:space-between;}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;}
+  .h-half:first-child{display:none;}
+  .artists .art-grid,.g-grid{grid-template-columns:1fr;}
+  .g-item.tall{grid-row:span 1;}
+  .info{grid-template-columns:1fr;}
+  nav,footer,.countdown,.artists,.gallery,.sponsors,.info,.book-cta{padding-left:24px!important;padding-right:24px!important;}
+  .cd-blocks{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+<div class="dot" id="dot"></div>
+<div class="ring" id="ring"></div>
+<nav>
+  <a class="logo" href="index.html"><img src="synq-logo.png" alt="SYNQ"/></a>
+  <ul class="nl">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="index.html">Events</a></li>
+    <li><a href="index.html">Contact</a></li>
+    <li><a href="${ev.booking_link||'#'}" class="cta">Book Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="h-half">
+    <img class="h-img" src="${ev.artists&&ev.artists[0]?ev.artists[0].image:''}" onerror="this.src='https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&auto=format&fit=crop'" alt="${wm1}"/>
+    <div class="h-overlay"></div>
+    <div class="h-wm">${wm1}</div>
+    <div class="h-body">
+      <div class="h-badge"><span class="ldot"></span>&nbsp; Upcoming · ${dateShort}</div>
+      <h1 class="h-title">${titleLine1}<br><span class="gold">${titleLine2}</span></h1>
+      <div class="h-meta">
+        <div class="h-mi"><span class="h-ml">Date</span><span class="h-mv">${dateShort.toUpperCase()}</span></div>
+        <div class="h-mi"><span class="h-ml">Venue</span><span class="h-mv">${ev.venue||''}</span></div>
+        <div class="h-mi"><span class="h-ml">City</span><span class="h-mv">${ev.city||''}</span></div>
+        <div class="h-mi"><span class="h-ml">Doors</span><span class="h-mv">${ev.doors||''}</span></div>
+        <div class="h-mi"><span class="h-ml">Audience</span><span class="h-mv">${ev.capacity||''}</span></div>
+      </div>
+      <div class="h-cta">
+        <a href="${ev.booking_link||'#'}" class="pbtn">${ev.booking_platform||'Book Tickets ↗'}</a>
+      </div>
+    </div>
+  </div>
+  <div class="h-half">
+    <img class="h-img" src="${ev.artists&&ev.artists[1]?ev.artists[1].image:''}" onerror="this.src='https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&auto=format&fit=crop'" alt="${wm2}"/>
+    <div class="h-overlay" style="background:linear-gradient(to bottom,transparent 0%,rgba(8,8,8,.9) 100%),linear-gradient(to left,rgba(8,8,8,.6) 0%,transparent 40%);"></div>
+    <div class="h-wm">${wm2}</div>
+  </div>
+  <div class="h-vs">×</div>
+</section>
+
+<!-- COUNTDOWN -->
+<section class="countdown fade">
+  <div>
+    <div class="cd-title">Time Until Showtime</div>
+    <div class="cd-sub">${ev.name||''} · ${dateFormatted}</div>
+  </div>
+  <div class="cd-blocks">
+    <div class="cd-block"><div class="cd-n" id="cd-d">--</div><div class="cd-l">Days</div></div>
+    <div class="cd-block"><div class="cd-n" id="cd-h">--</div><div class="cd-l">Hours</div></div>
+    <div class="cd-block"><div class="cd-n" id="cd-m">--</div><div class="cd-l">Min</div></div>
+    <div class="cd-block"><div class="cd-n" id="cd-s">--</div><div class="cd-l">Sec</div></div>
+  </div>
+</section>
+
+<!-- ARTISTS -->
+<section class="artists fade" id="cms-artists-container-wrap">
+  <div class="lbl">Performing</div>
+  <h2 class="big">THE ARTISTS</h2>
+  <div class="art-grid" id="cms-artists-container">
+    ${artistCardsHTML}
+  </div>
+</section>
+
+<!-- GALLERY -->
+${galleryHTML ? `<section class="gallery fade">
+  <div class="lbl">Moments</div>
+  <h2 class="big">GALLERY</h2>
+  <div class="g-grid">${galleryHTML}</div>
+</section>` : ''}
+
+<!-- SPONSORS -->
+${sponsorsHTML ? `<section class="sponsors fade" id="cms-sponsors-section">
+  <div class="lbl">Partners</div>
+  <h2 class="big">SPONSORS</h2>
+  <div class="sp-wall" id="cms-sponsors-wall">${sponsorsHTML}</div>
+</section>` : ''}
+
+<!-- INFO -->
+<section class="info fade">
+  <div>
+    <div class="lbl">Know Before You Go</div>
+    <h2 class="big">EVENT INFO</h2>
+    <div style="margin-top:32px;">
+      <div class="info-row"><span>Date</span><span>${dateFormatted}</span></div>
+      <div class="info-row"><span>Doors Open</span><span>${ev.doors||''}</span></div>
+      <div class="info-row"><span>Show Starts</span><span>${ev.show_start||''}</span></div>
+      <div class="info-row"><span>Venue</span><span>${ev.venue||''}${ev.city?', '+ev.city:''}</span></div>
+      <div class="info-row"><span>Capacity</span><span>${ev.capacity||''}</span></div>
+      <div class="info-row"><span>Age Policy</span><span>${ev.age_policy||''}</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="lbl">Book Your Spot</div>
+    <h2 class="big">GET TICKETS</h2>
+    <p style="font-size:15px;color:rgba(245,240,232,.6);line-height:1.85;margin-bottom:32px;">${ev.description||''}</p>
+    <a href="${ev.booking_link||'#'}" class="pbtn" style="display:inline-flex;">${ev.booking_platform||'Book Tickets ↗'}</a>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">SYNQ<span> WAVE</span></div>
+  <div class="fcp">© 2026 SYNQ Wave.</div>
+  <ul class="fli"><li><a href="#">Instagram</a></li><li><a href="#">YouTube</a></li></ul>
+</footer>
+
+<script>
+const EVENT_TARGET = ${countdownTarget};
+function updateCountdown() {
+  const diff = EVENT_TARGET - new Date();
+  if (diff <= 0) { ['cd-d','cd-h','cd-m','cd-s'].forEach(id=>document.getElementById(id).textContent='00'); return; }
+  document.getElementById('cd-d').textContent = String(Math.floor(diff/86400000)).padStart(2,'0');
+  document.getElementById('cd-h').textContent = String(Math.floor(diff%86400000/3600000)).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(Math.floor(diff%3600000/60000)).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(Math.floor(diff%60000/1000)).padStart(2,'0');
+}
+updateCountdown(); setInterval(updateCountdown,1000);
+const dot=document.getElementById('dot'),ring=document.getElementById('ring');
+document.addEventListener('mousemove',e=>{dot.style.transform=\`translate(\${e.clientX-4.5}px,\${e.clientY-4.5}px)\`;ring.style.transform=\`translate(\${e.clientX-17}px,\${e.clientY-17}px)\`;});
+document.querySelectorAll('a,button').forEach(el=>{el.addEventListener('mouseenter',()=>{ring.style.width='54px';ring.style.height='54px';});el.addEventListener('mouseleave',()=>{ring.style.width='34px';ring.style.height='34px';});});
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.08});
+document.querySelectorAll('.fade').forEach(el=>obs.observe(el));
+<\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = slug + '.html';
+  a.click();
+  showToast(`✓ "${ev.name||'Event'}" page downloaded as ${slug}.html`);
+}
+
+// ── Global Save Changes ───────────────────────────
+function saveToLocal() {
+  const activePanel = document.querySelector('.panel.show');
+  const panelId = activePanel ? activePanel.id : '';
+  if (editingEventId && panelId === 'panel-events') {
+    saveCurrentEvent();
+  } else if (panelId === 'panel-settings' || panelId === 'panel-company') {
+    saveSettings();
+  } else {
+    showToast('✓ All changes saved');
+  }
+}
+
+// ── Site Settings (social links, SEO, toggles) ───
+const SETTINGS_KEY = 'synq_site_settings';
+
+async function saveSettings() {
+  const settings = {
+    instagram: document.getElementById('social-instagram')?.value || '',
+    youtube:   document.getElementById('social-youtube')?.value || '',
+    twitter:   document.getElementById('social-twitter')?.value || '',
+    facebook:  document.getElementById('social-facebook')?.value || '',
+    site_title: document.querySelector('#panel-settings input[type=text]')?.value || '',
+    meta_description: document.querySelector('#panel-settings textarea')?.value || '',
+  };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({ id: 'main', ...settings })
+    });
+    if (res.ok || res.status === 409) {
+      // Fallback: store in localStorage too so index.html can read it
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      showToast('✓ Settings saved');
+    } else {
+      // Supabase table may not exist — store locally only
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      showToast('✓ Settings saved locally');
+    }
+  } catch(e) {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    showToast('✓ Settings saved locally');
+  }
+}
+
+async function loadSettings() {
+  // Try localStorage first (always available)
+  const local = localStorage.getItem(SETTINGS_KEY);
+  if (local) {
+    try {
+      const s = JSON.parse(local);
+      if (document.getElementById('social-instagram')) document.getElementById('social-instagram').value = s.instagram || '';
+      if (document.getElementById('social-youtube'))   document.getElementById('social-youtube').value   = s.youtube   || '';
+      if (document.getElementById('social-twitter'))   document.getElementById('social-twitter').value   = s.twitter   || '';
+      if (document.getElementById('social-facebook'))  document.getElementById('social-facebook').value  = s.facebook  || '';
+    } catch(e) {}
+  }
+}
+
+// ── Artist cards ─────────────────────────────────
+let artistCount = 0;
+function addArtistCard(data) {
+  artistCount++;
+  const n = artistCount;
+  const d = data || {};
+  const card = document.createElement('div');
+  card.className = 'artist-ed-card';
+  card.dataset.artistId = n;
+  card.innerHTML = `
+    <div class="artist-ed-head">
+      <h4 class="artist-name-display">${d.name || 'New Artist'}</h4>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="tag-badge">Artist ${n}</span>
+        <button class="remove-artist-btn" onclick="removeArtistCard(this)">✕ Remove</button>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:14px;">
+      <label>Artist Tag <span style="color:var(--mt);font-size:9px;">(shown in red on card)</span></label>
+      <input type="text" class="a-tag" value="${d.tag||''}" placeholder="e.g. First Pune Show" oninput="updateArtistHead(this)"/>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Full Name</label><input type="text" class="a-name" value="${d.name||''}" placeholder="DIVINE" oninput="updateArtistHead(this)"/></div>
+      <div class="fg"><label>Origin / Subtitle</label><input type="text" class="a-origin" value="${d.origin||''}" placeholder="MC Vivian Fernandes · Mumbai"/></div>
+    </div>
+    <div class="form-row" style="margin-bottom:4px;">
+      <div class="fg"><label>Card Photo <span style="color:var(--mt);font-size:9px;">(artist cards section)</span></label>
+        <div class="artist-img-wrap ${d.image ? '' : 'empty'}" onclick="triggerArtistImgUpload(this)" style="height:130px;margin-bottom:0;">
+          <img class="artist-img-preview" src="${d.image||''}" style="${d.image ? '' : 'display:none'}" alt="Artist card photo"/>
+          <div class="artist-img-overlay">
+            <span class="img-upload-prompt">📸</span>
+            <p class="img-upload-prompt">Card Photo</p>
+            <p class="img-uploading">Uploading...</p>
+          </div>
+          <input type="file" accept="image/*" style="display:none" onchange="handleArtistImgUpload(this,'card')"/>
+          <input type="hidden" class="a-image" value="${d.image||''}"/>
+        </div>
+      </div>
+      <div class="fg"><label>Hero Photo <span style="color:var(--mt);font-size:9px;">(full-screen hero background)</span></label>
+        <div class="artist-img-wrap ${d.hero_image ? '' : 'empty'}" onclick="triggerArtistImgUpload(this)" style="height:130px;margin-bottom:0;">
+          <img class="artist-img-preview" src="${d.hero_image||''}" style="${d.hero_image ? '' : 'display:none'}" alt="Artist hero photo"/>
+          <div class="artist-img-overlay">
+            <span class="img-upload-prompt">🌅</span>
+            <p class="img-upload-prompt">Hero Photo</p>
+            <p class="img-uploading">Uploading...</p>
+          </div>
+          <input type="file" accept="image/*" style="display:none" onchange="handleArtistImgUpload(this,'hero')"/>
+          <input type="hidden" class="a-hero-image" value="${d.hero_image||''}"/>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:8px;margin-top:16px;"><label style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;">Stats (up to 4)</label></div>
+    <div class="stat-inputs">
+      <div class="fg"><label>Stat 1 Value</label><input type="text" class="a-s1v" value="${d.s1v||''}"/></div>
+      <div class="fg"><label>Stat 1 Label</label><input type="text" class="a-s1l" value="${d.s1l||''}"/></div>
+      <div class="fg"><label>Stat 2 Value</label><input type="text" class="a-s2v" value="${d.s2v||''}"/></div>
+      <div class="fg"><label>Stat 2 Label</label><input type="text" class="a-s2l" value="${d.s2l||''}"/></div>
+      <div class="fg"><label>Stat 3 Value</label><input type="text" class="a-s3v" value="${d.s3v||''}"/></div>
+      <div class="fg"><label>Stat 3 Label</label><input type="text" class="a-s3l" value="${d.s3l||''}"/></div>
+      <div class="fg"><label>Stat 4 Value</label><input type="text" class="a-s4v" value="${d.s4v||''}"/></div>
+      <div class="fg"><label>Stat 4 Label</label><input type="text" class="a-s4l" value="${d.s4l||''}"/></div>
+    </div>`;
+  document.getElementById('artist-cards-container').appendChild(card);
+  renumberArtists();
+}
+function removeArtistCard(btn) { btn.closest('.artist-ed-card').remove(); renumberArtists(); }
+function renumberArtists() {
+  document.querySelectorAll('#artist-cards-container .artist-ed-card').forEach((card,i) => {
+    card.querySelector('.tag-badge').textContent = 'Artist '+(i+1);
+  });
+}
+function updateArtistHead(input) {
+  const card = input.closest('.artist-ed-card');
+  const nameInput = card.querySelector('.a-name');
+  if (nameInput && nameInput.value) card.querySelector('.artist-name-display').textContent = nameInput.value;
+}
+// ── Artist image upload to Supabase Storage ──────
+function triggerArtistImgUpload(wrap) {
+  wrap.querySelector('input[type=file]').click();
+}
+
+async function handleArtistImgUpload(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  const wrap = input.closest('.artist-img-wrap');
+  wrap.classList.add('uploading');
+  const isHero = (type === 'hero');
+  const hiddenField = isHero ? wrap.querySelector('.a-hero-image') : wrap.querySelector('.a-image');
+  const preview = wrap.querySelector('.artist-img-preview');
+
+  // Step 1: read as base64 instantly (reliable fallback, works without Supabase Storage)
+  const base64 = await new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(file);
+  });
+
+  // Show preview and store base64 immediately so saving always works
+  preview.src = base64;
+  preview.style.display = 'block';
+  wrap.classList.remove('empty');
+  hiddenField.value = base64;
+
+  // Step 2: attempt Supabase Storage upload in background (upgrades to permanent URL if successful)
+  try {
+    const ext      = file.name.split('.').pop().toLowerCase();
+    const prefix   = isHero ? 'artist_hero_' : 'artist_card_';
+    const fileName = prefix + Date.now() + '.' + ext;
+
+    // Try POST first, then PUT as fallback
+    let res = await fetch(`${SUPABASE_URL}/storage/v1/object/gallery/${fileName}`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': file.type || 'image/jpeg',
+        'x-upsert': 'true'
+      },
+      body: file
+    });
+
+    if (!res.ok) {
+      res = await fetch(`${SUPABASE_URL}/storage/v1/object/gallery/${fileName}`, {
+        method: 'PUT',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': file.type || 'image/jpeg',
+          'x-upsert': 'true'
+        },
+        body: file
+      });
+    }
+
+    if (res.ok) {
+      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/gallery/${fileName}`;
+      hiddenField.value = publicUrl;
+      preview.src = publicUrl;
+      showToast(isHero ? '✓ Hero photo uploaded' : '✓ Card photo uploaded');
+    } else {
+      const errText = await res.text().catch(() => res.status);
+      console.warn('Supabase Storage upload failed, using base64 fallback:', errText);
+      showToast(isHero ? '✓ Hero photo saved' : '✓ Card photo saved');
+    }
+  } catch(e) {
+    console.warn('Storage upload error, using base64 fallback:', e);
+    showToast(isHero ? '✓ Hero photo saved' : '✓ Card photo saved');
+  } finally {
+    wrap.classList.remove('uploading');
+    input.value = '';
+  }
+}
+
+function collectArtists(eventId) {
+  const rows = [];
+  document.querySelectorAll('#artist-cards-container .artist-ed-card').forEach(card => {
+    rows.push({ event_id:eventId||1, tag:card.querySelector('.a-tag').value, name:card.querySelector('.a-name').value, origin:card.querySelector('.a-origin').value, s1v:card.querySelector('.a-s1v').value, s1l:card.querySelector('.a-s1l').value, s2v:card.querySelector('.a-s2v').value, s2l:card.querySelector('.a-s2l').value, s3v:card.querySelector('.a-s3v').value, s3l:card.querySelector('.a-s3l').value, s4v:card.querySelector('.a-s4v').value, s4l:card.querySelector('.a-s4l').value, image:card.querySelector('.a-image').value, hero_image:card.querySelector('.a-hero-image').value });
+  });
+  return rows;
+}
+
+// ── Sponsor tiers ─────────────────────────────────
+let tierCount = 0;
+const tierClasses = ['t1','t2','t3'];
+function addSponsorTier(data) {
+  tierCount++;
+  const n = tierCount;
+  const d = data || {};
+  const div = document.createElement('div');
+  div.className = 'sponsor-tier '+(tierClasses[Math.min(n-1,2)]||'t3');
+  div.dataset.tierId = n;
+  div.innerHTML = `
+    <div class="sponsor-tier-head">
+      <h4 class="tier-name-display">${d.tierName||'Tier '+n}</h4>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gd);">Tier ${String(n).padStart(2,'0')}</span>
+        <button class="remove-tier-btn" onclick="this.closest('.sponsor-tier').remove();renumberTiers()">✕ Remove</button>
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="fg"><label>Tier Name</label><input type="text" class="sp-tier-name" value="${d.tierName||''}" placeholder="e.g. TITLE SPONSOR" oninput="this.closest('.sponsor-tier').querySelector('.tier-name-display').textContent=this.value"/></div>
+      <div class="fg"><label>Tier Sub-label</label><input type="text" class="sp-tier-sub" value="${d.tierSub||''}" placeholder="e.g. 1 Brand Only"/></div>
+    </div>
+    <div style="margin-bottom:8px;"><label style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;">Brand Names</label></div>
+    <div class="sponsor-names-list"></div>
+    <button class="add-perk" onclick="addSponsorBrand(this)" style="margin-top:8px;">+ Add Brand</button>`;
+  if (d.brands && d.brands.length) {
+    const nameList = div.querySelector('.sponsor-names-list');
+    d.brands.forEach(b => addSponsorBrandToList(nameList, b));
+  }
+  document.getElementById('sponsor-tiers-container').appendChild(div);
+}
+function addSponsorBrand(btn) {
+  const tier = btn.closest('.sponsor-tier');
+  addSponsorBrandToList(tier.querySelector('.sponsor-names-list'), '');
+}
+function addSponsorBrandToList(list, value) {
+  const row = document.createElement('div');
+  row.className = 'sponsor-name-row';
+  row.innerHTML = `<input type="text" class="sp-brand-name" value="${value}" placeholder="Brand name..."/><button class="del-btn" onclick="this.parentElement.remove()">×</button>`;
+  list.appendChild(row);
+}
+function renumberTiers() {
+  document.querySelectorAll('#sponsor-tiers-container .sponsor-tier').forEach((tier,i) => {
+    tier.querySelector('.sponsor-tier-head span').textContent = 'Tier '+String(i+1).padStart(2,'0');
+  });
+}
+function collectSponsors(eventId) {
+  const rows = [];
+  document.querySelectorAll('#sponsor-tiers-container .sponsor-tier').forEach(tier => {
+    const tierName = tier.querySelector('.sp-tier-name').value;
+    tier.querySelectorAll('.sp-brand-name').forEach(inp => {
+      if (inp.value.trim()) rows.push({ event_id:eventId||1, tier:tierName, name:inp.value.trim() });
+    });
+  });
+  return rows;
+}
+
+// ── Gallery ───────────────────────────────────────
+function triggerGalleryUpload(slot) {
+  document.querySelectorAll('#gallery-grid .img-placeholder')[slot].querySelector('input[type=file]').click();
+}
+function handleGalleryUpload(input, slot) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const base64 = e.target.result;
+    const preview = document.getElementById('gallery-preview-'+slot);
+    if (preview) { preview.style.backgroundImage=`url(${base64})`; preview.style.display='block'; }
+    // Save to current event
+    if (editingEventId) {
+      const ev = eventsStore.find(e => e.id === editingEventId);
+      if (ev) { if (!ev.gallery) ev.gallery=[]; ev.gallery[slot]=base64; persistEvent(ev); }
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Helpers ───────────────────────────────────────
+function testLink(url) { if (url) window.open(url,'_blank'); }
+function setVal(selector, value) { const el=document.querySelector(selector); if(el&&value!==undefined&&value!==null)el.value=value; }
+function formatDate(val) {
+  if (typeof val==='number') { const d=XLSX.SSF.parse_date_code(val); return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`; }
+  return val;
+}
+
+// ── XLSX IMPORT ───────────────────────────────────
+async function importXLSX(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, {type:'binary'});
+      const evRows    = wb.SheetNames.includes('event')    ? XLSX.utils.sheet_to_json(wb.Sheets['event'])    : [];
+      const arRows    = wb.SheetNames.includes('artist')   ? XLSX.utils.sheet_to_json(wb.Sheets['artist'])   : [];
+      const spRows    = wb.SheetNames.includes('sponsers') ? XLSX.utils.sheet_to_json(wb.Sheets['sponsers']) : [];
+      if (evRows.length) {
+        const ev = evRows[0];
+        const id = genId();
+        const artists = arRows.map(a => ({...a, event_id:id}));
+        const sponsors = spRows.map(s => ({...s, event_id:id}));
+        eventsStore.push({ id, name:ev.event_name||'', subtitle:'', date:formatDate(ev.event_date)||'', doors:ev.doors||'17:00', show_start:ev.show_start||'19:00', venue:ev.venue||'', city:ev.city||'', capacity:ev.capacity||'', age_policy:ev.age_policy||'', booking_link:ev.booking_link||'', booking_platform:ev.booking_platform||'', description:'', status:'draft', featured:'no', artists, sponsors, gallery:[] });
+        await persistEvent(eventsStore[eventsStore.length-1]);
+        renderEventsList();
+        showToast('✓ XLSX imported as new event');
+      }
+    } catch(err) { alert('Import error: '+err.message); }
+  };
+  reader.readAsBinaryString(file);
+  input.value='';
+}
+
+// ── XLSX EXPORT ───────────────────────────────────
+function exportXLSX() {
+  let evData=[], arData=[], spData=[];
+  eventsStore.forEach((ev,i) => {
+    evData.push({ event_id:ev.id, event_name:ev.name, event_date:ev.date, venue:ev.venue, city:ev.city, doors:ev.doors, show_start:ev.show_start, capacity:ev.capacity, age_policy:ev.age_policy, booking_link:ev.booking_link, booking_platform:ev.booking_platform, status:ev.status, featured:ev.featured });
+    (ev.artists||[]).forEach(a => arData.push({...a, event_id:ev.id}));
+    (ev.sponsors||[]).forEach(s => spData.push({...s, event_id:ev.id}));
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(evData), 'event');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(arData), 'artist');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(spData), 'sponsers');
+  XLSX.writeFile(wb, 'SYNQ_CMS.xlsx');
+  showToast('✓ XLSX Exported');
+}
+
+// ── Dashboard stat update ─────────────────────────
+function updateDashboard() {
+  // ── Stat cards ────────────────────────────────────
+  const activeEvents  = eventsStore.filter(e => e.status === 'upcoming' || e.status === 'soldout').length;
+  const totalGallery  = eventsStore.reduce((sum, e) => sum + (e.gallery || []).filter(Boolean).length, 0);
+  const uniqueTiers   = new Set(eventsStore.flatMap(e => (e.sponsors || []).map(s => s.tier).filter(Boolean))).size;
+  const liveBookings  = eventsStore.filter(e => e.booking_link && e.booking_link.startsWith('http') && (e.status === 'upcoming' || e.status === 'soldout')).length;
+
+  document.querySelector('.stat-card.g1 .sc-n').textContent = activeEvents;
+  document.querySelector('.stat-card.g2 .sc-n').textContent = uniqueTiers  || 0;
+  document.querySelector('.stat-card.g3 .sc-n').textContent = totalGallery || 0;
+  document.querySelector('.stat-card.g4 .sc-n').textContent = liveBookings || 0;
+
+  // ── Dashboard events list ─────────────────────────
+  const evList = document.getElementById('dash-events-list');
+  if (!evList) return;
+
+  const sorted = [...eventsStore].sort((a, b) => {
+    const order = { upcoming:0, soldout:1, past:2, draft:3 };
+    return (order[a.status]||0) - (order[b.status]||0) || (a.date||'').localeCompare(b.date||'');
+  }).slice(0, 4);
+
+  if (!sorted.length) {
+    evList.innerHTML = '<div class="ev-item"><div><div class="ev-item-title" style="color:var(--mt);">No events yet — click Add New Event</div></div></div>';
+    return;
+  }
+
+  const statusLabel = { upcoming:'● Live', soldout:'● Sold Out', past:'Past', draft:'Draft' };
+  const statusClass = { upcoming:'live', soldout:'live', past:'draft', draft:'draft' };
+
+  evList.innerHTML = sorted.map(ev => {
+    const d = ev.date ? new Date(ev.date) : null;
+    const dateSub = d ? d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : 'No date set';
+    return `<div class="ev-item">
+        <div>
+          <div class="ev-item-title">${ev.name || 'Untitled Event'}</div>
+          <div class="ev-item-sub">${dateSub}${ev.venue ? ' · ' + ev.venue : ''}</div>
+        </div>
+        <span class="ev-status ${statusClass[ev.status]||'draft'}">${statusLabel[ev.status]||ev.status}</span>
+      </div>`;
+  }).join('');
+}
+
+// ── Init ──────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async () => {
+  showToast('Loading events...');
+  await loadEvents();
+  await loadSettings();
+  updateDashboard();
+  showToast('✓ CMS ready');
+});
+</script>
+</body>
+</html>
