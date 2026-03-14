@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rap Fest Pune 2026 — DIVINE × HANUMANKIND · SYNQ Entertainment</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+  ╔══════════════════════════════════════════════════════╗
+  ║   CMS NOTE FOR DEVELOPER                             ║
+  ║   All event data is marked with: <!-- CMS: ... -->   ║
+  ║   Replace static values with dynamic template tags   ║
+  ║   e.g. {{ event.name }}, {{ event.date }}, etc.      ║
+  ╚══════════════════════════════════════════════════════╝
+*/
+:root{
+  --bk:#080808;--dp:#0d0d0d;--cd:#131313;
+  --gd:#D4A017;--gl:#F0C040;--rd:#E63012;
+  --wh:#F5F0E8;--mt:#666;--br:rgba(212,160,23,.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bk);color:var(--wh);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none;}
+
+/* cursor */
+.dot{width:9px;height:9px;background:var(--gd);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference;}
+.ring{width:34px;height:34px;border:1.5px solid var(--gd);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform .14s ease,width .22s,height .22s;transform:translate(-50%,-50%);}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;padding:22px 60px;background:rgba(8,8,8,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,160,23,.07);}
+.logo{display:flex;align-items:center;text-decoration:none;cursor:none;}
+.logo img{height:44px;width:auto;display:block;}
+.nl{display:flex;gap:32px;list-style:none;align-items:center;}
+.nl a{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mt);text-decoration:none;transition:color .2s;cursor:none;}
+.nl a:hover{color:var(--gd);}
+.nl .active{color:var(--gd);}
+.nl .cta{background:var(--gd)!important;color:var(--bk)!important;padding:10px 22px;font-weight:700!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+
+/* shared */
+.lbl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--gd);text-transform:uppercase;margin-bottom:16px;}
+.lbl::before{content:'// ';color:var(--rd);}
+.big{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,5vw,72px);line-height:1;letter-spacing:2px;margin-bottom:28px;}
+.txt{font-size:15px;color:rgba(245,240,232,.6);line-height:1.85;}
+.pbtn{display:inline-flex;align-items:center;gap:12px;background:var(--gd);color:var(--bk);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:17px 34px;text-decoration:none;cursor:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:background .25s,transform .25s;}
+.pbtn:hover{background:var(--gl);transform:translateY(-2px);}
+.obtn{display:inline-flex;align-items:center;gap:12px;border:1px solid rgba(212,160,23,.4);color:var(--gd);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:17px 34px;text-decoration:none;cursor:none;transition:all .25s;}
+.obtn:hover{border-color:var(--gd);background:rgba(212,160,23,.07);}
+.ldot{width:6px;height:6px;background:var(--rd);border-radius:50%;display:inline-block;flex-shrink:0;}
+@keyframes ldp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.7)}}.ldot{animation:ldp 1.5s ease-in-out infinite;}
+footer{background:var(--dp);border-top:1px solid var(--br);padding:36px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.fl{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:5px;color:var(--gd);}.fl span{color:var(--mt);}
+.fli{display:flex;gap:24px;list-style:none;}
+.fli a{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-decoration:none;text-transform:uppercase;transition:color .2s;cursor:none;}
+.fli a:hover{color:var(--gd);}
+.fcp{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(119,119,119,.4);}
+
+/* ══════════════════════════════
+   HERO
+   ══════════════════════════════ */
+.hero{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  align-items:stretch;
+  overflow:hidden;
+  padding-top:80px;
+}
+
+/* left artist panel */
+.h-left,.h-right{
+  position:absolute;top:0;bottom:0;
+  width:50%;overflow:hidden;
+}
+.h-left{left:0;}
+.h-right{right:0;}
+
+/* ★ CMS: Replace src with {{ artist1.heroImage }} and {{ artist2.heroImage }} */
+.h-img{
+  width:100%;height:100%;
+  object-fit:cover;object-position:center top;
+  display:block;
+  filter:brightness(.25) saturate(.7) contrast(1.15);
+  transition:filter .6s;
+}
+.hero:hover .h-img{filter:brightness(.32) saturate(.8) contrast(1.15);}
+
+.h-overlay-l{position:absolute;inset:0;background:linear-gradient(to right,rgba(8,8,8,.75) 0%,rgba(8,8,8,.05) 100%);}
+.h-overlay-r{position:absolute;inset:0;background:linear-gradient(to left,rgba(8,8,8,.75) 0%,rgba(8,8,8,.05) 100%);}
+
+/* gold seam */
+.hero::before{
+  content:'';
+  position:absolute;left:50%;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent 0%,var(--gd) 25%,var(--gd) 75%,transparent 100%);
+  opacity:.4;z-index:3;
+}
+
+/* watermark names on sides */
+.h-wm{
+  position:absolute;bottom:50px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(36px,5.5vw,80px);
+  letter-spacing:10px;
+  color:rgba(245,240,232,.04);
+  pointer-events:none;z-index:2;
+  white-space:nowrap;
+}
+.h-wm.l{left:28px;}
+.h-wm.r{right:28px;}
+
+/* centre content */
+.h-center{
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;
+  width:100%;
+  min-height:calc(100vh - 80px);
+  padding:80px 48px 100px;
+}
+
+.h-back{
+  position:absolute;top:28px;left:60px;
+  font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;
+  color:var(--mt);text-transform:uppercase;text-decoration:none;
+  cursor:none;transition:color .2s;display:flex;align-items:center;gap:8px;
+}
+.h-back:hover{color:var(--gd);}
+
+.h-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(230,48,18,.12);border:1px solid rgba(230,48,18,.25);
+  padding:7px 16px;
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;
+  color:var(--rd);text-transform:uppercase;
+  margin-bottom:28px;
+}
+
+/* the BIG vs symbol */
+.h-vs{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(56px,9vw,120px);
+  color:var(--gd);line-height:1;letter-spacing:6px;
+  text-shadow:0 0 80px rgba(212,160,23,.35);
+  margin-bottom:6px;
+}
+
+/* CMS: {{ event.name }} */
+.h-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(48px,8vw,108px);
+  line-height:.9;letter-spacing:4px;
+  margin-bottom:48px;
+  text-shadow:0 4px 40px rgba(0,0,0,.8);
+}
+.h-title .gold{color:var(--gd);}
+
+/* countdown */
+.h-cd{display:flex;align-items:center;gap:8px;margin-bottom:44px;flex-wrap:wrap;justify-content:center;}
+.cd-box{
+  display:flex;flex-direction:column;align-items:center;
+  background:rgba(8,8,8,.65);border:1px solid var(--br);
+  padding:14px 22px;min-width:76px;
+}
+.cd-n{font-family:'Bebas Neue',sans-serif;font-size:46px;color:var(--gd);line-height:1;letter-spacing:2px;}
+.cd-l{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;margin-top:4px;}
+.cd-sep{font-family:'Bebas Neue',sans-serif;font-size:36px;color:rgba(212,160,23,.3);margin-bottom:14px;}
+
+/* meta strip */
+.h-meta{
+  display:flex;align-items:center;
+  background:rgba(8,8,8,.6);border:1px solid var(--br);
+  margin-bottom:40px;flex-wrap:wrap;justify-content:center;
+}
+.h-mi{display:flex;flex-direction:column;padding:18px 32px;align-items:center;}
+.h-ml{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;margin-bottom:5px;}
+.h-mv{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;}
+.h-sep{width:1px;height:44px;background:var(--br);flex-shrink:0;}
+
+/* book btns */
+.h-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+
+/* bottom fade to page */
+.h-fade{position:absolute;bottom:0;left:0;right:0;height:140px;background:linear-gradient(to bottom,transparent,var(--bk));z-index:4;pointer-events:none;}
+
+/* ══════════════════════════════
+   STATS BAR
+   ══════════════════════════════ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+.stat{background:var(--cd);padding:44px 36px;text-align:center;border-top:3px solid transparent;transition:border-color .3s;}
+.stat:hover{border-top-color:var(--gd);}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:58px;color:var(--gd);letter-spacing:2px;line-height:1;}
+.stat-l{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mt);margin-top:8px;text-transform:uppercase;}
+
+/* ══════════════════════════════
+   ARTIST CARDS
+   ══════════════════════════════ */
+.artists{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.art-card{background:var(--cd);position:relative;overflow:hidden;min-height:540px;display:flex;flex-direction:column;justify-content:flex-end;padding:44px;}
+/* ★ CMS: background-image set inline per card */
+.art-bg{position:absolute;inset:0;background-size:cover;background-position:center top;filter:brightness(.32) contrast(1.1) saturate(.8);transition:filter .5s;}
+.art-card:hover .art-bg{filter:brightness(.42) contrast(1.1) saturate(.9);}
+.art-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.96) 0%,rgba(8,8,8,.2) 60%,transparent 100%);}
+.art-body{position:relative;z-index:2;}
+.art-tag{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--rd);text-transform:uppercase;display:inline-block;border:1px solid rgba(230,48,18,.3);padding:4px 10px;margin-bottom:14px;}
+.art-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,7vw,96px);letter-spacing:3px;line-height:.88;margin-bottom:8px;}
+.art-origin{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--mt);margin-bottom:28px;}
+.art-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.art-sn{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gl);letter-spacing:1px;}
+.art-sl{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;}
+
+/* ══════════════════════════════
+   GALLERY
+   ══════════════════════════════ */
+.gallery{padding:80px 60px;background:var(--dp);}
+.g-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:260px 260px;gap:3px;margin-top:44px;}
+.g-item{overflow:hidden;position:relative;background:var(--cd);}
+.g-item.tall{grid-row:span 2;}
+.g-img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.6) saturate(.9);transition:filter .4s,transform .5s;}
+.g-item:hover .g-img{filter:brightness(.85) saturate(1.1);transform:scale(1.04);}
+.g-cap{position:absolute;bottom:0;left:0;right:0;padding:16px 20px;background:linear-gradient(to top,rgba(8,8,8,.88),transparent);opacity:0;transition:opacity .3s;}
+.g-item:hover .g-cap{opacity:1;}
+.g-cap-txt{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gd);text-transform:uppercase;}
+
+/* ══════════════════════════════
+   SPONSORS
+   ══════════════════════════════ */
+.sponsors{padding:80px 60px;background:var(--bk);}
+.sp-wall{display:flex;flex-direction:column;gap:2px;margin-top:50px;}
+.sp-row{display:flex;gap:2px;}
+.sp-name{
+  flex:1;
+  background:var(--cd);
+  padding:44px 48px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(52px,6vw,96px);
+  letter-spacing:4px;
+  line-height:1;
+  color:var(--wh);
+  border-left:3px solid transparent;
+  transition:background .25s,border-color .25s,color .25s;
+}
+.sp-name:hover{background:#171717;border-left-color:var(--gd);color:var(--gd);}
+.sp-name.tbd{color:rgba(245,240,232,.12);border-left-color:rgba(212,160,23,.08);font-size:clamp(36px,4vw,60px);letter-spacing:6px;}
+.sp-name.tbd:hover{background:var(--cd);border-left-color:rgba(212,160,23,.12);color:rgba(245,240,232,.12);}
+.sp-tier-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--mt);text-transform:uppercase;margin-bottom:10px;display:block;}
+
+/* ══════════════════════════════
+   EVENT INFO
+   ══════════════════════════════ */
+.info-head{padding:60px 60px 0;background:var(--dp);}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--dp);padding:0 60px 80px;}
+.info-card{background:var(--cd);padding:44px;}
+.info-card h3{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;margin-bottom:20px;color:var(--gd);}
+.info-row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:14px;gap:20px;}
+.info-row:last-child{border-bottom:none;}
+.info-row span:first-child{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;flex-shrink:0;}
+.info-row span:last-child{color:var(--wh);font-weight:500;text-align:right;}
+
+/* ══════════════════════════════
+   BOOKING CTA
+   ══════════════════════════════ */
+.book-cta{padding:80px 60px;background:var(--bk);text-align:center;border-top:1px solid var(--br);}
+.book-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,100px);line-height:.9;letter-spacing:2px;margin-bottom:16px;}
+.book-title span{color:var(--gd);}
+.book-sub{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--mt);margin-bottom:44px;}
+.book-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.book-btn{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:22px 52px;text-decoration:none;cursor:none;transition:all .25s;}
+.book-btn.bms{background:var(--gd);color:var(--bk);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));}
+.book-btn.bms:hover{background:var(--gl);transform:translateY(-3px);}
+.book-btn.dst{background:transparent;border:1.5px solid var(--gd);color:var(--gd);}
+.book-btn.dst:hover{background:rgba(212,160,23,.08);transform:translateY(-3px);}
+.book-btn-p{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;}
+.book-btn-s{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;opacity:.6;}
+
+/* responsive */
+@media(max-width:860px){
+  nav{padding:18px 24px;}
+  .nl li:not(:last-child){display:none;}
+  .h-back{left:20px;}
+  .h-center{padding:60px 20px 80px;}
+  .artists,.sponsors .sp-grid,.info-grid{grid-template-columns:1fr;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .gallery,.sponsors,.info-head,.info-grid,.book-cta{padding-left:24px!important;padding-right:24px!important;}
+  .g-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .g-item.tall{grid-row:span 1;}
+  .h-mi{padding:14px 18px;}
+  .h-sep{height:32px;}
+  .cd-box{min-width:60px;padding:10px 12px;}
+  .cd-n{font-size:34px;}
+  .book-btns{flex-direction:column;align-items:center;}
+  .h-wm{display:none;}
+  footer{padding-left:24px;padding-right:24px;}
+}
+</style>
+</head>
+<body>
+
+<div class="dot" id="dot"></div>
+<div class="ring" id="ring"></div>
+
+<nav>
+  <a class="logo" href="synq-website.html"><img src="synq-logo.png" alt="SYNQ Entertainment"/></a>
+  <ul class="nl">
+    <li><a href="synq-website.html">Home</a></li>
+    <li><a href="synq-website.html#ev" class="active">Events</a></li>
+    <li><a href="synq-website.html#contact">Sponsors</a></li>
+    <li><a href="synq-website.html#contact" class="cta">Contact Us</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     HERO SECTION
+     CMS fields: event name, date, venue, artists,
+     artist photos, booking links, badge text
+     ══════════════════════════════════════════════ -->
+<section class="hero">
+
+  <!-- LEFT: Artist 1 photo -->
+  <div class="h-left">
+    <!-- CMS: {{ artist1.heroImage }} -->
+    <img class="h-img"
+      src="images/divine.jpg"
+      onerror="this.src='https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=900&auto=format&fit=crop&q=80'"
+      alt="DIVINE"/>
+    <div class="h-overlay-l"></div>
+    <!-- CMS: {{ artist1.name }} -->
+    <div class="h-wm l">DIVINE</div>
+  </div>
+
+  <!-- RIGHT: Artist 2 photo -->
+  <div class="h-right">
+    <!-- CMS: {{ artist2.heroImage }} -->
+    <img class="h-img"
+      src="images/hanumankind.jpg"
+      onerror="this.src='https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=900&auto=format&fit=crop&q=80'"
+      alt="HANUMANKIND"/>
+    <div class="h-overlay-r"></div>
+    <!-- CMS: {{ artist2.name }} -->
+    <div class="h-wm r">HANUMANKIND</div>
+  </div>
+
+  <!-- CENTRE -->
+  <div class="h-center">
+
+    <a class="h-back" href="synq-website.html">← Back to Events</a>
+
+    <!-- CMS: {{ event.statusBadge }} -->
+    <div class="h-badge"><span class="ldot"></span>&nbsp; <span id="cms-badge-text">Upcoming · 30 May 2026</span></div>
+
+    <!-- The × between artist names -->
+    <div class="h-vs">×</div>
+
+    <!-- CMS: {{ event.name }}, {{ event.subtitle }} -->
+    <h1 class="h-title" id="cms-hero-title">RAP FEST<br><span class="gold">PUNE 2026</span></h1>
+
+    <!-- Live countdown — CMS: update date in JS below -->
+    <div class="h-cd" id="cd">
+      <div class="cd-box"><span class="cd-n" id="cd-d">--</span><span class="cd-l">Days</span></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-box"><span class="cd-n" id="cd-h">--</span><span class="cd-l">Hours</span></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-box"><span class="cd-n" id="cd-m">--</span><span class="cd-l">Mins</span></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-box"><span class="cd-n" id="cd-s">--</span><span class="cd-l">Secs</span></div>
+    </div>
+
+    <!-- CMS: {{ event.date }}, {{ event.venue }}, {{ event.city }}, {{ event.capacity }} -->
+    <div class="h-meta">
+      <div class="h-mi"><span class="h-ml">Date</span><span class="h-mv">30 MAY 2026</span></div>
+      <div class="h-sep"></div>
+      <div class="h-mi"><span class="h-ml">Venue</span><span class="h-mv">Suryakant Kakade Farms</span></div>
+      <div class="h-sep"></div>
+      <div class="h-mi"><span class="h-ml">City</span><span class="h-mv">Pune, MH</span></div>
+      <div class="h-sep"></div>
+      <div class="h-mi"><span class="h-ml">Doors</span><span class="h-mv">5:00 PM</span></div>
+      <div class="h-sep"></div>
+      <div class="h-mi"><span class="h-ml">Audience</span><span class="h-mv">15,000+</span></div>
+    </div>
+
+    <!-- CMS: {{ event.bookingLink1 }}, {{ event.bookingLink2 }} -->
+    <div class="h-btns">
+      <a href="#" target="_blank" id="cms-booking-btn" class="pbtn">
+        <span id="cms-booking-label">Book Tickets ↗</span>
+      </a>
+    </div>
+
+  </div>
+
+  <div class="h-fade"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     STATS BAR
+     CMS: {{ event.stats[] }}
+     ══════════════════════════════════════════════ -->
+<div class="stats">
+  <div class="stat"><div class="stat-n">15K+</div><div class="stat-l">Targeted Live Audience</div></div>
+  <div class="stat"><div class="stat-n">800M+</div><div class="stat-l">Combined Streams</div></div>
+  <div class="stat"><div class="stat-n">10M+</div><div class="stat-l">Combined Following</div></div>
+  <div class="stat"><div class="stat-n">5M+</div><div class="stat-l">Est. Digital Reach</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ARTIST CARDS
+     CMS: {{ event.artists[] }}
+     ══════════════════════════════════════════════ -->
+<div class="artists">
+
+  <!-- Artist 1: DIVINE -->
+  <!-- CMS: {{ artist1.cardImage }} -->
+  <div class="art-card">
+    <div class="art-bg" style="background-image:url('images/divine.jpg'),url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&auto=format&fit=crop');"></div>
+    <div class="art-body">
+      <!-- CMS: {{ artist1.tag }} -->
+      <div class="art-tag">First Pune Show in 3 Years</div>
+      <!-- CMS: {{ artist1.name }} -->
+      <div class="art-name">DIVINE</div>
+      <!-- CMS: {{ artist1.origin }} -->
+      <div class="art-origin">MC Vivian Fernandes · Mumbai</div>
+      <!-- CMS: {{ artist1.stats[] }} -->
+      <div class="art-stats">
+        <div><div class="art-sn">300M+</div><div class="art-sl">YouTube Views</div></div>
+        <div><div class="art-sn">3M+</div><div class="art-sl">Instagram</div></div>
+        <div><div class="art-sn">500M+</div><div class="art-sl">Total Streams</div></div>
+        <div><div class="art-sn">Gully Boy</div><div class="art-sl">Bollywood Debut</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Artist 2: HANUMANKIND -->
+  <!-- CMS: {{ artist2.cardImage }} -->
+  <div class="art-card">
+    <div class="art-bg" style="background-image:url('images/hanumankind.jpg'),url('https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&auto=format&fit=crop');"></div>
+    <div class="art-body">
+      <!-- CMS: {{ artist2.tag }} -->
+      <div class="art-tag">First Time in Pune — Ever</div>
+      <!-- CMS: {{ artist2.name }} -->
+      <div class="art-name">HANUMAN<br>KIND</div>
+      <!-- CMS: {{ artist2.origin }} -->
+      <div class="art-origin">Sooraj Cherukat · Kerala → Global</div>
+      <!-- CMS: {{ artist2.stats[] }} -->
+      <div class="art-stats">
+        <div><div class="art-sn">6M+</div><div class="art-sl">Monthly Listeners</div></div>
+        <div><div class="art-sn">#1</div><div class="art-sl">India Rap 2024–25</div></div>
+        <div><div class="art-sn">Big Dawgs</div><div class="art-sl">Billboard Chart</div></div>
+        <div><div class="art-sn">Netflix</div><div class="art-sl">Sacred Games S2</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     GALLERY
+     CMS: {{ event.gallery[] }} — 5 image slots
+     ★ Replace images/concert1–5.jpg with real photos
+     ══════════════════════════════════════════════ -->
+<div class="gallery">
+  <div class="lbl">Gallery</div>
+  <h2 class="big">PHOTOS &amp; <span style="color:var(--gd)">MOMENTS</span></h2>
+  <div class="g-grid">
+    <div class="g-item tall">
+      <img class="g-img" src="images/concert1.jpg" onerror="this.src='https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=900&auto=format&fit=crop'" alt="Concert"/>
+      <div class="g-cap"><div class="g-cap-txt">DIVINE — Live</div></div>
+    </div>
+    <div class="g-item">
+      <img class="g-img" src="images/concert2.jpg" onerror="this.src='https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&auto=format&fit=crop'" alt="Artist"/>
+      <div class="g-cap"><div class="g-cap-txt">HANUMANKIND</div></div>
+    </div>
+    <div class="g-item">
+      <img class="g-img" src="images/concert3.jpg" onerror="this.src='https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=600&auto=format&fit=crop'" alt="Artist"/>
+      <div class="g-cap"><div class="g-cap-txt">Artist Portrait</div></div>
+    </div>
+    <div class="g-item">
+      <img class="g-img" src="images/concert4.jpg" onerror="this.src='https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=600&auto=format&fit=crop'" alt="Crowd"/>
+      <div class="g-cap"><div class="g-cap-txt">Concert Crowd</div></div>
+    </div>
+    <div class="g-item">
+      <img class="g-img" src="images/concert5.jpg" onerror="this.src='https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=600&auto=format&fit=crop'" alt="Stage"/>
+      <div class="g-cap"><div class="g-cap-txt">Stage Production</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SPONSOR PACKAGES
+     CMS: {{ event.sponsorTiers[] }}
+     ══════════════════════════════════════════════ -->
+<div class="sponsors">
+  <div class="lbl">Partners &amp; Sponsors</div>
+  <h2 class="big">OUR <span style="color:var(--gd)">SPONSORS</span></h2>
+
+  <div class="sp-wall">
+
+    <!-- TITLE SPONSOR — 1 slot. Replace "YOUR BRAND HERE" with real name -->
+    <div class="sp-row">
+      <div class="sp-name tbd">
+        <span class="sp-tier-label">// Title Sponsor</span>
+        YOUR BRAND HERE
+      </div>
+    </div>
+
+    <!-- CO-PRESENTING — 2 slots. Replace each "YOUR BRAND HERE" -->
+    <div class="sp-row">
+      <div class="sp-name tbd">
+        <span class="sp-tier-label">// Co-Presenting</span>
+        YOUR BRAND HERE
+      </div>
+      <div class="sp-name tbd">
+        <span class="sp-tier-label">// Co-Presenting</span>
+        YOUR BRAND HERE
+      </div>
+    </div>
+
+    <!-- ASSOCIATE — 3 slots. Replace each "YOUR BRAND HERE" -->
+    <div class="sp-row">
+      <div class="sp-name tbd">
+        <span class="sp-tier-label">// Associate</span>
+        YOUR BRAND HERE
+      </div>
+      <div class="sp-name tbd">
+        <span class="sp-tier-label">// Associate</span>
+        YOUR BRAND HERE
+      </div>
+      <div class="sp-name tbd">
+        <span class="sp-tier-label">// Associate</span>
+        YOUR BRAND HERE
+      </div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:44px;">
+    <a href="synq-website.html#contact" class="pbtn">Become a Sponsor ↗</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     EVENT INFO
+     CMS: {{ event.details }}, {{ event.ticketing }}
+     ══════════════════════════════════════════════ -->
+<div class="info-head">
+  <div class="lbl">Event Info</div>
+  <h2 class="big" style="margin-bottom:40px;">KNOW BEFORE <span style="color:var(--gd)">YOU GO</span></h2>
+</div>
+<div class="info-grid">
+  <div class="info-card">
+    <h3>Event Details</h3>
+    <div class="info-row"><span>Date</span><span id="cms-info-date">Saturday, 30 May 2026</span></div>
+    <div class="info-row"><span>Doors Open</span><span id="cms-info-doors">5:00 PM</span></div>
+    <div class="info-row"><span>Show Starts</span><span id="cms-info-show">7:00 PM</span></div>
+    <div class="info-row"><span>Venue</span><span id="cms-info-venue">Suryakant Kakade Farms, Pune</span></div>
+    <div class="info-row"><span>Capacity</span><span id="cms-info-capacity">15,000+</span></div>
+    <div class="info-row"><span>Age Policy</span><span id="cms-info-age">18+ · Valid ID Required</span></div>
+  </div>
+  <div class="info-card">
+    <h3>Ticketing</h3>
+    <div class="info-row"><span>Platform 1</span><span>BookMyShow</span></div>
+    <div class="info-row"><span>Platform 2</span><span>District (by Zomato)</span></div>
+    <div class="info-row"><span>Tiers</span><span>Early Bird · General · Silver · Gold · VIP</span></div>
+    <div class="info-row"><span>Group Bookings</span><span>Contact us directly</span></div>
+    <div class="info-row"><span>Organiser</span><span>SYNQ Entertainment</span></div>
+    <div class="info-row"><span>Contact</span><span>+91 95799 04883</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     FINAL BOOK NOW CTA
+     CMS: {{ event.bookingLinks[] }}
+     ══════════════════════════════════════════════ -->
+<div class="book-btns">
+  <a href="#" target="_blank" id="cms-booking-btn-2" class="book-btn bms">
+    <span class="book-btn-p" id="cms-booking-label-2">Book Tickets ↗</span>
+  </a>
+</div>
+
+<footer>
+  <div class="fl">SYNQ<span> ENTERTAINMENT</span></div>
+  <div class="fcp">© 2026 SYNQ Entertainment.</div>
+  <ul class="fli"><li><a href="#">Instagram</a></li><li><a href="#">YouTube</a></li></ul>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════
+//  SUPABASE CONFIG — same keys as the CMS file
+// ════════════════════════════════════════════════
+const SUPABASE_URL = 'https://ikfmdbuvptsxpctngodc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_A0MkIy8q4CNWhbiXU82Qjw_W2oyxUyX';
+
+const SB = (path) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+  headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+});
+
+// Helper — set text by element id
+function set(id, val) {
+  const el = document.getElementById(id);
+  if (el && val) el.textContent = val;
+}
+
+// ── Load everything from Supabase on page open ───
+async function loadFromSupabase() {
+  try {
+    // ── Event ──
+    const evRes  = await SB('event?id=eq.1');
+    const evData = await evRes.json();
+    const ev     = evData && evData[0] ? evData[0] : {};
+
+    if (ev.event_name) {
+      // Hero title
+      const titleEl = document.getElementById('cms-hero-title');
+      if (titleEl) {
+        const parts = ev.event_name.trim().split(' ');
+        const half  = Math.ceil(parts.length / 2);
+        titleEl.innerHTML = `${parts.slice(0,half).join(' ')}<br><span class="gold">${parts.slice(half).join(' ')}</span>`;
+      }
+    }
+
+    if (ev.event_date) {
+      const parsed = new Date(ev.event_date);
+      if (!isNaN(parsed)) {
+        // Badge
+        set('cms-badge-text', 'Upcoming · ' + parsed.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}));
+        // Info card date
+        set('cms-info-date', parsed.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+        // Hero meta strip
+        const dateStr = parsed.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+        document.querySelectorAll('.h-mi').forEach(mi => {
+          const lbl = mi.querySelector('.h-ml');
+          const val = mi.querySelector('.h-mv');
+          if (!lbl || !val) return;
+          const l = lbl.textContent.trim().toLowerCase();
+          if (l === 'date')                       val.textContent = dateStr;
+          if (l === 'venue'    && ev.venue)        val.textContent = ev.venue;
+          if (l === 'city'     && ev.city)         val.textContent = ev.city;
+          if (l === 'doors'    && ev.doors)        val.textContent = ev.doors;
+          if (l === 'audience' && ev.capacity)     val.textContent = ev.capacity;
+        });
+        // Countdown target
+        if (ev.doors) {
+          const [h, m] = (ev.doors + ':00').split(':');
+          const t = new Date(ev.event_date + 'T' + h.padStart(2,'0') + ':' + m.padStart(2,'0') + ':00');
+          if (!isNaN(t)) window._cmsEventTarget = t;
+        }
+      }
+    }
+
+    set('cms-venue',      ev.venue);
+    set('cms-city',       ev.city);
+    set('cms-doors',      ev.doors);
+    set('cms-doors-full', ev.doors);
+    set('cms-show-start', ev.show_start);
+    set('cms-cap-full',   ev.capacity);
+    set('cms-venue-full', ev.venue && ev.city ? ev.venue + ', ' + ev.city : ev.venue);
+    set('cms-info-doors',    ev.doors);
+    set('cms-info-show',     ev.show_start);
+    set('cms-info-venue',    ev.venue && ev.city ? ev.venue + ', ' + ev.city : ev.venue);
+    set('cms-info-capacity', ev.capacity);
+    set('cms-info-age',      ev.age_policy);
+
+    if (ev.booking_link) {
+      ['cms-booking-btn','cms-booking-btn-2'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.href = ev.booking_link;
+      });
+    }
+    if (ev.booking_platform) {
+      ['cms-booking-label','cms-booking-label-2'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.textContent = ev.booking_platform;
+      });
+    }
+
+    // ── Artists ──
+    const arRes  = await SB('artist?event_id=eq.1&order=id');
+    const artists = await arRes.json();
+    if (artists && artists.length) {
+      const container = document.getElementById('cms-artists-container');
+      if (container) {
+        container.innerHTML = '';
+        artists.forEach(a => {
+          container.innerHTML += `
+            <div class="art-card">
+              <div class="art-bg" style="background-image:url('${a.image||''}'),url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&auto=format&fit=crop');"></div>
+              <div class="art-body">
+                <div class="art-tag">${a.tag||''}</div>
+                <div class="art-name">${a.name||''}</div>
+                <div class="art-origin">${a.origin||''}</div>
+                <div class="art-stats">
+                  ${a.s1v?`<div><div class="art-sn">${a.s1v}</div><div class="art-sl">${a.s1l}</div></div>`:''}
+                  ${a.s2v?`<div><div class="art-sn">${a.s2v}</div><div class="art-sl">${a.s2l}</div></div>`:''}
+                  ${a.s3v?`<div><div class="art-sn">${a.s3v}</div><div class="art-sl">${a.s3l}</div></div>`:''}
+                  ${a.s4v?`<div><div class="art-sn">${a.s4v}</div><div class="art-sl">${a.s4l}</div></div>`:''}
+                </div>
+              </div>
+            </div>`;
+        });
+      }
+      // Hero watermark names
+      const wm = document.querySelectorAll('.h-wm');
+      if (artists[0] && wm[0]) wm[0].textContent = artists[0].name;
+      if (artists[1] && wm[1]) wm[1].textContent = artists[1].name;
+    }
+
+    // ── Sponsors ──
+    const spRes   = await SB('sponsors?event_id=eq.1&order=id');
+    const sponsors = await spRes.json();
+    const section  = document.getElementById('cms-sponsors-section');
+    const wall     = document.getElementById('cms-sponsors-wall');
+    if (sponsors && sponsors.length && section && wall) {
+      section.style.display = '';
+      wall.innerHTML = '';
+      const tiers = {}, tierOrder = [];
+      sponsors.forEach(s => {
+        if (!tiers[s.tier]) { tiers[s.tier] = []; tierOrder.push(s.tier); }
+        if (s.name) tiers[s.tier].push(s.name);
+      });
+      tierOrder.forEach(tier => {
+        const row = document.createElement('div');
+        row.className = 'sp-row';
+        tiers[tier].forEach(name => {
+          row.innerHTML += `<div class="sp-name"><span class="sp-tier-label">// ${tier}</span><span class="sp-brand">${name}</span></div>`;
+        });
+        wall.appendChild(row);
+      });
+    } else if (section) {
+      section.style.display = 'none';
+    }
+
+    // ── Gallery from Supabase Storage ──
+    const gItems = document.querySelectorAll('.g-item');
+    for (let i = 0; i < 5; i++) {
+      if (!gItems[i]) continue;
+      for (const ext of ['jpg','jpeg','png','webp']) {
+        const url = `${SUPABASE_URL}/storage/v1/object/public/gallery/slot-${i}.${ext}`;
+        const img = new Image();
+        img.onload = (function(idx, u) { return function() {
+          const el = gItems[idx].querySelector('.g-img');
+          if (el && el.src.includes('unsplash')) el.src = u;
+        }; })(i, url);
+        img.src = url;
+      }
+    }
+
+  } catch(e) {
+    console.log('Supabase load error:', e);
+  }
+}
+
+loadFromSupabase();
+
+// ── Countdown to event ──────────────────────
+// CMS: Update this date to match your event
+const EVENT_TARGET = new Date('2026-05-30T17:00:00+05:30'); // 30 May 2026, 5:00 PM IST
+
+function updateCountdown() {
+  const target = window._cmsEventTarget || EVENT_TARGET;
+  const now  = new Date();
+  const diff = target - now;
+
+  if (diff <= 0) {
+    document.getElementById('cd-d').textContent = '00';
+    document.getElementById('cd-h').textContent = '00';
+    document.getElementById('cd-m').textContent = '00';
+    document.getElementById('cd-s').textContent = '00';
+    return;
+  }
+
+  const days    = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+  document.getElementById('cd-d').textContent = String(days).padStart(2, '0');
+  document.getElementById('cd-h').textContent = String(hours).padStart(2, '0');
+  document.getElementById('cd-m').textContent = String(minutes).padStart(2, '0');
+  document.getElementById('cd-s').textContent = String(seconds).padStart(2, '0');
+}
+
+updateCountdown();              // run immediately on load
+setInterval(updateCountdown, 1000); // then tick every second
+
+const dot=document.getElementById('dot'),ring=document.getElementById('ring');
+document.addEventListener('mousemove',e=>{
+  dot.style.transform=`translate(${e.clientX-4.5}px,${e.clientY-4.5}px)`;
+  ring.style.transform=`translate(${e.clientX-17}px,${e.clientY-17}px)`;
+});
+document.querySelectorAll('a,button,.pl,.wc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='54px';ring.style.height='54px';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='34px';ring.style.height='34px';});
+});
+function show(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('show'));
+  document.getElementById('p'+id).classList.add('show');
+  document.querySelectorAll('.nl a').forEach(a=>a.classList.remove('on'));
+  ({home:'nh',ev:'nev'})[id]&&document.getElementById(({home:'nh',ev:'nev'})[id])?.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(initFade,100);
+}
+function jump(id){setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),150);}
+function initFade(){
+  const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');});},{threshold:.08});
+  document.querySelectorAll('.pg.show .fade').forEach(el=>{el.classList.remove('vis');obs.observe(el);});
+}
+initFade();
+</script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNQ Wave — Live Events Pune</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fredoka+One&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#080808;--dp:#0d0d0d;--cd:#131313;--gd:#D4A017;--gl:#F0C040;--rd:#E63012;--wh:#F5F0E8;--mt:#666;--br:rgba(212,160,23,.15);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bk);color:var(--wh);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none;}
+.dot{width:9px;height:9px;background:var(--gd);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference;}
+.ring{width:34px;height:34px;border:1.5px solid var(--gd);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform .14s ease,width .22s,height .22s;}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;padding:22px 60px;background:rgba(8,8,8,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,160,23,.07);}
+.logo{display:flex;align-items:center;text-decoration:none;cursor:none;}
+.logo img{height:70px;width:auto;display:block;}
+.nl{display:flex;gap:32px;list-style:none;align-items:center;}
+.nl a,.nl button{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mt);text-decoration:none;transition:color .2s;cursor:none;background:none;border:none;}
+.nl a:hover,.nl button:hover,.nl a.on{color:var(--gd);}
+.nl .cta{background:var(--gd)!important;color:var(--bk)!important;padding:10px 22px;font-weight:700!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+.pg{display:none;min-height:100vh;}.pg.show{display:block;}
+.lbl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--gd);text-transform:uppercase;margin-bottom:16px;}
+.lbl::before{content:'// ';color:var(--rd);}
+.big{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,5vw,72px);line-height:1;letter-spacing:2px;margin-bottom:28px;}
+.txt{font-size:15px;color:rgba(245,240,232,.6);line-height:1.85;}.txt+.txt{margin-top:16px;}
+.fade{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s ease;}.fade.vis{opacity:1;transform:none;}
+.pbtn{display:inline-flex;align-items:center;gap:12px;background:var(--gd);color:var(--bk);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:17px 34px;text-decoration:none;cursor:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:background .25s,transform .25s;}
+.pbtn:hover{background:var(--gl);transform:translateY(-2px);}
+.obtn{display:inline-flex;align-items:center;gap:12px;border:1px solid rgba(212,160,23,.4);color:var(--gd);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:17px 34px;text-decoration:none;cursor:none;transition:all .25s;}
+.obtn:hover{border-color:var(--gd);background:rgba(212,160,23,.07);}
+.ldot{width:6px;height:6px;background:var(--rd);border-radius:50%;display:inline-block;flex-shrink:0;}
+@keyframes ldp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.7)}}.ldot{animation:ldp 1.5s ease-in-out infinite;}
+footer{background:var(--dp);border-top:1px solid var(--br);padding:36px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.fl{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:5px;color:var(--gd);}.fl span{color:var(--mt);}
+.fli{display:flex;gap:24px;list-style:none;}
+.fli a{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-decoration:none;text-transform:uppercase;transition:color .2s;cursor:none;}
+.fli a:hover{color:var(--gd);}
+.fcp{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(119,119,119,.4);}
+
+/* HOME */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px 80px 100px;position:relative;overflow:hidden;}
+.hbg{position:absolute;inset:0;background:radial-gradient(ellipse 65% 55% at 75% 35%,rgba(212,160,23,.07) 0%,transparent 70%),radial-gradient(ellipse 40% 60% at 15% 65%,rgba(230,48,18,.05) 0%,transparent 70%);}
+.hgr{position:absolute;inset:0;background-image:linear-gradient(rgba(212,160,23,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(212,160,23,.04) 1px,transparent 1px);background-size:60px 60px;mask-image:linear-gradient(to bottom,transparent 0%,black 25%,black 70%,transparent 100%);}
+.hbrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--gd);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:14px;position:relative;z-index:1;}
+.hbrow::before{content:'';width:36px;height:1px;background:var(--gd);}
+.ht{font-family:'Fredoka One',sans-serif;font-size:clamp(70px,13vw,180px);line-height:.9;letter-spacing:-1px;position:relative;z-index:1;}
+.ht .gld{color:var(--gd);}
+.ht .ent{font-family:'Fredoka One',sans-serif;font-size:clamp(28px,5vw,72px);color:var(--wh);letter-spacing:6px;}
+.hs{font-size:16px;color:rgba(245,240,232,.55);max-width:420px;line-height:1.75;margin-top:28px;position:relative;z-index:1;}
+.hct{display:flex;gap:16px;margin-top:36px;position:relative;z-index:1;flex-wrap:wrap;}
+.scrl{position:absolute;bottom:36px;right:60px;writing-mode:vertical-rl;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mt);display:flex;flex-direction:column;align-items:center;gap:8px;}
+.sl{width:1px;height:56px;background:linear-gradient(to bottom,var(--gd),transparent);animation:sp 2s ease-in-out infinite;}
+@keyframes sp{0%,100%{opacity:.3}50%{opacity:1}}
+.tkr{background:var(--gd);padding:13px 0;overflow:hidden;white-space:nowrap;}
+.tki{display:inline-flex;animation:tk 22s linear infinite;}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ti{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:6px;color:var(--bk);padding:0 36px;}
+.tdot{color:var(--rd);}
+.ab{display:grid;grid-template-columns:1fr 1fr;min-height:80vh;}
+.al{background:var(--dp);padding:80px 60px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--br);}
+.ar{background:var(--cd);padding:80px 60px;display:flex;flex-direction:column;justify-content:center;}
+.asts{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:40px;}
+.ast{background:var(--bk);padding:28px 24px;}
+.asn{font-family:'Bebas Neue',sans-serif;font-size:46px;color:var(--gd);letter-spacing:2px;line-height:1;}
+.asl{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);margin-top:4px;text-transform:uppercase;}
+.pls{display:flex;flex-direction:column;gap:24px;margin-top:36px;}
+.pl{display:flex;gap:20px;align-items:flex-start;padding:24px;background:var(--bk);border-left:2px solid var(--br);transition:border-color .2s;}
+.pl:hover{border-left-color:var(--gd);}
+.pic{width:42px;height:42px;background:rgba(212,160,23,.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.plt{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;margin-bottom:4px;}
+.pld{font-size:13px;color:var(--mt);line-height:1.6;}
+.why{padding:90px 60px;background:var(--bk);}
+.wg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px;}
+.wc{background:var(--cd);padding:44px 36px;border-top:3px solid transparent;transition:all .3s;}
+.wc:hover{background:#171717;border-top-color:var(--gd);transform:translateY(-4px);}
+.wn{font-family:'Bebas Neue',sans-serif;font-size:80px;color:rgba(212,160,23,.07);line-height:1;margin-bottom:16px;}
+.wt{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;margin-bottom:12px;}
+.wb{font-size:13px;color:var(--mt);line-height:1.75;}
+.cs{background:var(--dp);padding:80px 60px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;border-top:1px solid var(--br);}
+.cb{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,96px);line-height:.9;letter-spacing:2px;}
+.cb .co{color:transparent;-webkit-text-stroke:2px rgba(212,160,23,.35);}
+.cds{display:flex;flex-direction:column;}
+.cdi{display:flex;align-items:center;gap:20px;padding:22px 0;border-bottom:1px solid var(--br);}
+.cdi:last-child{border-bottom:none;}
+.cico{width:40px;height:40px;background:rgba(212,160,23,.08);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.cdi label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;display:block;margin-bottom:3px;}
+.cdi p{font-size:15px;font-weight:500;}
+.cdi a{color:var(--wh);text-decoration:none;}.cdi a:hover{color:var(--gd);}
+
+/* EVENTS LIST */
+#pev{padding-top:90px;}
+.evh{padding:80px 60px 60px;}
+.evh h1{font-family:'Fredoka One',sans-serif;font-size:clamp(60px,10vw,130px);line-height:.88;letter-spacing:2px;}
+.evh h1 span{color:var(--gd);}
+.evl{border-top:1px solid var(--br);}
+
+/* event row — <a> that navigates to event page */
+.ev-row{display:flex;align-items:center;padding:0 60px;border-bottom:1px solid rgba(212,160,23,.07);text-decoration:none;color:inherit;transition:background .25s;cursor:none;}
+.ev-row:hover{background:rgba(212,160,23,.04);}
+.ev-row.featured{border-left:3px solid var(--gd);}
+
+.ev-date{width:110px;flex-shrink:0;padding:44px 0;border-right:1px solid rgba(212,160,23,.08);margin-right:56px;}
+.ev-day{font-family:'Bebas Neue',sans-serif;font-size:54px;color:var(--gd);line-height:1;letter-spacing:1px;}
+.ev-month{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--mt);text-transform:uppercase;margin-top:4px;}
+
+.ev-info{flex:1;padding:44px 0;}
+.ev-tag{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--rd);text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;}
+.ev-name{font-family:'Fredoka One',sans-serif;font-size:clamp(38px,5vw,70px);letter-spacing:2px;line-height:.95;margin-bottom:12px;transition:color .25s;}
+.ev-row:hover .ev-name{color:var(--gd);}
+.ev-artists{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:4px;color:rgba(245,240,232,.4);text-transform:uppercase;}
+
+.ev-arrow{font-family:'Bebas Neue',sans-serif;font-size:44px;color:rgba(212,160,23,.2);transition:color .25s,transform .25s;flex-shrink:0;padding-left:40px;}
+.ev-row:hover .ev-arrow{color:var(--gd);transform:translate(6px,-6px);}
+
+/* muted coming soon row */
+.ev-row.muted{pointer-events:none;}
+.ev-row.muted .ev-day,.ev-row.muted .ev-name,.ev-row.muted .ev-arrow{color:rgba(255,255,255,.08);}
+.ev-row.muted .ev-tag,.ev-row.muted .ev-artists,.ev-row.muted .ev-month{color:rgba(255,255,255,.08);}
+
+/* responsive */
+@media(max-width:860px){
+  nav{padding:18px 24px;}
+  .nl li:not(:last-child){display:none;}
+  .hero,.al,.ar,.why,.cs,.evh,.ev-row,footer{padding-left:24px!important;padding-right:24px!important;}
+  .ab,.cs,.wg{grid-template-columns:1fr;}
+  .ev-date{width:80px;margin-right:28px;}
+  .ev-day{font-size:40px;}
+  .ev-arrow{font-size:32px;padding-left:20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="dot" id="dot"></div>
+<div class="ring" id="ring"></div>
+
+<nav>
+<a class="logo" href="#" onclick="show('home');return false;">
+  <img src="synq-logo.jpeg" alt="SYNQ Wave"/>
+</a>
+  <ul class="nl">
+    <li><a href="#" onclick="show('home');return false;" id="nh" class="on">Home</a></li>
+    <li><a href="#" onclick="show('ev');return false;" id="nev">Events</a></li>
+    <li><a href="#" onclick="show('home');jump('contact');return false;">Sponsors</a></li>
+    <li><a href="#" onclick="show('home');jump('contact');return false;" class="cta">Contact Us</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div id="phome" class="pg show">
+  <div class="hero">
+    <div class="hbg"></div><div class="hgr"></div>
+    <div class="scrl"><div class="sl"></div>SCROLL</div>
+    <div class="hbrow">Where Energy Meets Experience</div>
+    <h1 class="ht">
+      <div class="gld">SYNQ</div>
+      <div class="ent">WAVE</div>
+    </h1>
+    <p class="hs">India's premier live event production company. We create cultural moments that shake cities and stay with people forever.</p>
+    <div class="hct">
+      <a class="pbtn" href="#" onclick="show('ev');return false;">View All Events ↗</a>
+      <a class="obtn" href="#about">About Us</a>
+    </div>
+  </div>
+
+  <div class="tkr"><div class="tki">
+    <span class="ti">SYNQ WAVE</span><span class="tdot"> ✦ </span><span class="ti">LIVE EVENTS</span><span class="tdot"> ✦ </span><span class="ti">PUNE</span><span class="tdot"> ✦ </span><span class="ti">INDIA</span><span class="tdot"> ✦ </span><span class="ti">15,000+ AUDIENCE</span><span class="tdot"> ✦ </span><span class="ti">SYNQ THE ENERGY</span><span class="tdot"> ✦ </span><span class="ti">AMPLIFY THE EXPERIENCE</span><span class="tdot"> ✦ </span>
+    <span class="ti">SYNQ WAVE</span><span class="tdot"> ✦ </span><span class="ti">LIVE EVENTS</span><span class="tdot"> ✦ </span><span class="ti">PUNE</span><span class="tdot"> ✦ </span><span class="ti">INDIA</span><span class="tdot"> ✦ </span><span class="ti">15,000+ AUDIENCE</span><span class="tdot"> ✦ </span><span class="ti">SYNQ THE ENERGY</span><span class="tdot"> ✦ </span><span class="ti">AMPLIFY THE EXPERIENCE</span><span class="tdot"> ✦ </span>
+  </div></div>
+
+  <div class="ab" id="about">
+    <div class="al fade">
+      <div class="lbl">Who We Are</div>
+      <h2 class="big">SYNQ THE<br><span style="color:var(--gd)">ENERGY.</span></h2>
+      <p class="txt">SYNQ Wave is Pune's newest and most ambitious live event production company. Founded by Arth Sharma, we exist for one reason — to create live experiences that shake cities and move people.</p>
+      <p class="txt">We handle everything from concept to execution: venue, talent, production, sponsorships, and crowd experience. Every SYNQ event is built to be the loudest, most talked-about night in the city.</p>
+      <div class="asts">
+        <div class="ast"><div class="asn">15K+</div><div class="asl">Audience Targetted</div></div>
+        <div class="ast"><div class="asn">800M+</div><div class="asl">Artist Streams</div></div>
+        <div class="ast"><div class="asn">10M+</div><div class="asl">Artist Following</div></div>
+        <div class="ast"><div class="asn">5M+</div><div class="asl">Digital Reach</div></div>
+      </div>
+    </div>
+    <div class="ar fade">
+      <div class="lbl">What We Do</div>
+      <h2 class="big">FULL<br>SPECTRUM<br>EVENTS</h2>
+      <div class="pls">
+        <div class="pl"><div class="pic">🎤</div><div><div class="plt">Live Concerts</div><div class="pld">Headline shows with India's biggest artists. Stadium-scale production, intimate crowd energy.</div></div></div>
+        <div class="pl"><div class="pic">🎪</div><div><div class="plt">Festivals</div><div class="pld">Multi-artist, multi-stage cultural festivals that define a city's social calendar.</div></div></div>
+        <div class="pl"><div class="pic">🤝</div><div><div class="plt">Brand Activations</div><div class="pld">Your brand in front of 15,000+ engaged urban consumers — no algorithm, no skip button.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="lbl fade">Why SYNQ</div>
+    <h2 class="big fade">THE <span style="color:var(--gd)">DIFFERENCE</span></h2>
+    <div class="wg fade">
+      <div class="wc"><div class="wn">01</div><div class="wt">Pune's Untapped Market</div><div class="wb">Mumbai and Bengaluru have seen large rap shows. Pune hasn't — until SYNQ. We own the first-mover position in one of India's fastest-growing youth cities. 450,000+ college students. ₹85,000+ avg household income.</div></div>
+      <div class="wc"><div class="wn">02</div><div class="wt">Top-Tier Talent Only</div><div class="wb">We don't book mid-tier. Our debut brings DIVINE and Hanumankind together for the first time in Pune — 800M+ combined streams, India's two most culturally relevant rap artists on one stage.</div></div>
+      <div class="wc"><div class="wn">03</div><div class="wt">The Audience Doesn't Skip Us</div><div class="wb">18–35 urban Indians block ads and skip videos. But they remember every brand at a concert they loved. SYNQ creates that unblocked, unforgettable space.</div></div>
+    </div>
+  </div>
+
+  <div class="cs fade" id="contact">
+    <div>
+      <div class="lbl">Get In Touch</div>
+      <div class="cb">LET'S<br>BUILD<br><span class="co">THIS.</span></div>
+      <p style="color:var(--mt);font-size:14px;margin-top:20px;line-height:1.7;">Sponsorships, bookings, or collaborations — reach out, we respond fast.</p>
+    </div>
+    <div class="cds">
+      <div class="cdi"><div class="cico">👤</div><div><label>Founder</label><p>Arth Sharma — Co-Founder, SYNQ Wave</p></div></div>
+      <div class="cdi"><div class="cico">📧</div><div><label>Email</label><p><a href="mailto:team@synq-wave.com">team@synq-wave.com</a></p></div></div>
+      <div class="cdi"><div class="cico">📞</div><div><label>Phone</label><p><a href="tel:+919579904883">+91 95799 04883</a></p></div></div>
+      <div class="cdi"><div class="cico">👤</div><div><label>Co-Founder</label><p>Parth Agrawal — Co-Founder, SYNQ Wave</p></div></div>
+<div class="cdi"><div class="cico">📞</div><div><label>Phone — Parth</label><p><a href="tel:+919422920255">+91 9422920255</a></p></div></div>
+      <div class="cdi"><div class="cico">📍</div><div><label>Based In</label><p>Pune, Maharashtra, India</p></div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="fl">SYNQ<span> WAVE</span></div>
+    <div class="fcp">© 2026 SYNQ Wave.</div>
+    <ul class="fli"><li><a href="#">Instagram</a></li><li><a href="#">YouTube</a></li><li><a href="#">Privacy</a></li></ul>
+  </footer>
+</div>
+
+<!-- ══════════════ EVENTS LIST ══════════════ -->
+<div id="pev" class="pg">
+  <div class="evh">
+    <div class="lbl">All Events</div>
+    <h1>UPCOMING<br><span>EVENTS</span></h1>
+  </div>
+
+  <!-- Upcoming events — populated by JS -->
+  <div class="evl" id="upcoming-events-list"></div>
+
+  <!-- Past events section -->
+  <div id="past-events-section" style="display:none;">
+    <div class="evh" style="padding-top:60px;padding-bottom:40px;">
+      <div class="lbl">Archive</div>
+      <h2 class="big" style="font-family:'Fredoka One',sans-serif;font-size:clamp(40px,6vw,80px);">PAST<br><span style="color:var(--gd)">EVENTS</span></h2>
+    </div>
+    <div class="evl" id="past-events-list"></div>
+  </div>
+
+  <!-- Empty state -->
+  <div id="no-events-website" style="display:none;padding:80px 60px;text-align:center;">
+    <p style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;">No upcoming events — check back soon</p>
+  </div>
+
+  <footer>
+    <div class="fl">SYNQ<span> WAVE</span></div>
+    <div class="fcp">© 2026 SYNQ Wave.</div>
+    <ul class="fli"><li><a href="#">Instagram</a></li><li><a href="#">YouTube</a></li></ul>
+  </footer>
+</div>
+
+<script>
+const dot=document.getElementById('dot'),ring=document.getElementById('ring');
+document.addEventListener('mousemove',e=>{
+  dot.style.transform=`translate(${e.clientX-4.5}px,${e.clientY-4.5}px)`;
+  ring.style.transform=`translate(${e.clientX-17}px,${e.clientY-17}px)`;
+});
+document.addEventListener('mouseover',e=>{
+  const el=e.target.closest('a,button,.pl,.wc');
+  if(el){ring.style.width='54px';ring.style.height='54px';}
+  else{ring.style.width='34px';ring.style.height='34px';}
+});
+function show(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('show'));
+  document.getElementById('p'+id).classList.add('show');
+  document.querySelectorAll('.nl a').forEach(a=>a.classList.remove('on'));
+  ({home:'nh',ev:'nev'})[id]&&document.getElementById(({home:'nh',ev:'nev'})[id])?.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(initFade,100);
+}
+function jump(id){setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),150);}
+function initFade(){
+  const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');});},{threshold:0.15});
+  document.querySelectorAll('.fade').forEach(el=>obs.observe(el));
+}
+initFade();
+
+// If arriving from event.html "Events" link, jump straight to events page
+if (sessionStorage.getItem('synq_goto') === 'ev') {
+  sessionStorage.removeItem('synq_goto');
+  show('ev');
+}
+
+const SUPABASE_URL = 'https://ikfmdbuvptsxpctngodc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_A0MkIy8q4CNWhbiXU82Qjw_W2oyxUyX';
+
+// ── Load all events from Supabase ──
+async function loadCMSData() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/events?order=date.asc`, {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    });
+    const events = await res.json();
+    if (!Array.isArray(events)) return;
+
+    // Split into upcoming/soldout vs past, skip drafts
+    const upcoming = events.filter(e => e.status === 'upcoming' || e.status === 'soldout');
+    const past     = events.filter(e => e.status === 'past');
+
+    // Sort upcoming by date ascending
+    upcoming.sort((a,b) => (a.date||'').localeCompare(b.date||''));
+    // Sort past by date descending (newest first)
+    past.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+
+    const upcomingList = document.getElementById('upcoming-events-list');
+    const pastList     = document.getElementById('past-events-list');
+    const noEvents     = document.getElementById('no-events-website');
+    const pastSection  = document.getElementById('past-events-section');
+
+    // Render an event row
+    function renderRow(ev, isPast) {
+      const d = ev.date ? new Date(ev.date) : null;
+      const day   = d ? d.getDate() : 'TBA';
+      const month = d ? d.toLocaleDateString('en-IN',{month:'short',year:'numeric'}).toUpperCase() : '';
+      const artists = typeof ev.artists === 'string' ? JSON.parse(ev.artists||'[]') : (ev.artists||[]);
+      const artistLine = artists.map(a=>a.name).join(' × ');
+      const slug = 'event.html?id=' + encodeURIComponent(ev.id);
+      const isFeatured = ev.featured === 'yes';
+      const isSoldOut  = ev.status === 'soldout';
+
+      if (isPast) {
+        return `<div class="ev-row" style="opacity:.5;">
+          <div class="ev-date"><div class="ev-day">${day}</div><div class="ev-month">${month}</div></div>
+          <div class="ev-info">
+            <div class="ev-tag" style="color:var(--mt);">Past Event</div>
+            <div class="ev-name">${ev.name||'Untitled'}</div>
+            <div class="ev-artists">${artistLine}</div>
+          </div>
+          <div class="ev-arrow" style="color:rgba(255,255,255,.1);">—</div>
+        </div>`;
+      }
+
+      return `<a class="ev-row ${isFeatured?'featured':''}" href="${slug}">
+        <div class="ev-date"><div class="ev-day">${day}</div><div class="ev-month">${month}</div></div>
+        <div class="ev-info">
+          <div class="ev-tag">
+            ${!isPast?'<span class="ldot"></span>&nbsp;':''}
+            ${isSoldOut ? 'Sold Out' : isFeatured ? 'Upcoming · Featured' : 'Upcoming'}
+          </div>
+          <div class="ev-name">${ev.name||'Untitled'}</div>
+          <div class="ev-artists">${artistLine}</div>
+        </div>
+        <div class="ev-arrow">↗</div>
+      </a>`;
+    }
+
+    // Render upcoming
+    if (upcoming.length) {
+      upcomingList.innerHTML = upcoming.map(ev => renderRow(ev, false)).join('');
+      noEvents.style.display = 'none';
+    } else {
+      upcomingList.innerHTML = '';
+      noEvents.style.display = 'block';
+    }
+
+    // Render past
+    if (past.length) {
+      pastList.innerHTML = past.map(ev => renderRow(ev, true)).join('');
+      pastSection.style.display = 'block';
+    } else {
+      pastSection.style.display = 'none';
+    }
+
+    // Update ticker with featured event capacity
+    const featured = events.find(e => e.featured === 'yes');
+    if (featured && featured.capacity) {
+      document.querySelectorAll('.ti').forEach(ti => {
+        if (ti.textContent.includes('15,000+')) ti.textContent = featured.capacity + ' AUDIENCE';
+      });
+    }
+
+    // Apply saved social links to all footer links
+    try {
+      const settings = JSON.parse(localStorage.getItem('synq_site_settings') || '{}');
+      document.querySelectorAll('.fli a').forEach(a => {
+        const txt = a.textContent.trim().toLowerCase();
+        if (txt === 'instagram' && settings.instagram) { a.href = settings.instagram; a.target = '_blank'; }
+        if (txt === 'youtube'   && settings.youtube)   { a.href = settings.youtube;   a.target = '_blank'; }
+        if (txt === 'privacy')  {} // keep as-is
+      });
+    } catch(e) {}
+
+  } catch(e) { console.error('loadCMSData error:', e); }
+}
+
+loadCMSData();
+</script>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loading Event — SYNQ Wave</title>
+<meta id="meta-desc" name="description" content="SYNQ Wave live event">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#080808;--dp:#0d0d0d;--cd:#131313;--gd:#D4A017;--gl:#F0C040;--rd:#E63012;--wh:#F5F0E8;--mt:#666;--br:rgba(212,160,23,.15);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bk);color:var(--wh);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none;}
+.dot{width:9px;height:9px;background:var(--gd);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference;}
+.ring{width:34px;height:34px;border:1.5px solid var(--gd);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform .14s ease,width .22s,height .22s;}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;padding:22px 60px;background:rgba(8,8,8,.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,160,23,.07);}
+.logo{display:flex;align-items:center;text-decoration:none;cursor:none;}
+.logo img{height:44px;width:auto;display:block;}
+.nl{display:flex;gap:32px;list-style:none;align-items:center;}
+.nl a{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mt);text-decoration:none;transition:color .2s;cursor:none;}
+.nl a:hover{color:var(--gd);}
+.nl .cta{background:var(--gd)!important;color:var(--bk)!important;padding:10px 22px;font-weight:700!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+.lbl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--gd);text-transform:uppercase;margin-bottom:16px;}
+.lbl::before{content:'// ';color:var(--rd);}
+.big{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,5vw,72px);line-height:1;letter-spacing:2px;margin-bottom:28px;}
+.txt{font-size:15px;color:rgba(245,240,232,.6);line-height:1.85;}
+.pbtn{display:inline-flex;align-items:center;gap:12px;background:var(--gd);color:var(--bk);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:17px 34px;text-decoration:none;cursor:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:background .25s,transform .25s;}
+.pbtn:hover{background:var(--gl);transform:translateY(-2px);}
+.obtn{display:inline-flex;align-items:center;gap:12px;border:1px solid rgba(212,160,23,.4);color:var(--gd);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:17px 34px;text-decoration:none;cursor:none;transition:all .25s;}
+.obtn:hover{border-color:var(--gd);background:rgba(212,160,23,.07);}
+.ldot{width:6px;height:6px;background:var(--rd);border-radius:50%;display:inline-block;flex-shrink:0;}
+@keyframes ldp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.7)}}.ldot{animation:ldp 1.5s ease-in-out infinite;}
+footer{background:var(--dp);border-top:1px solid var(--br);padding:36px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.fl{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:5px;color:var(--gd);}.fl span{color:var(--mt);}
+.fli{display:flex;gap:24px;list-style:none;}
+.fli a{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-decoration:none;text-transform:uppercase;transition:color .2s;cursor:none;}
+.fli a:hover{color:var(--gd);}
+.fcp{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(119,119,119,.4);}
+.fade{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s ease;}.fade.vis{opacity:1;transform:none;}
+
+/* LOADING */
+#loading-screen{position:fixed;inset:0;background:var(--bk);display:flex;align-items:center;justify-content:center;z-index:9000;transition:opacity .4s;}
+#loading-screen.done{opacity:0;pointer-events:none;}
+.loading-inner{text-align:center;}
+.loading-inner h2{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:6px;color:var(--gd);}
+.loading-bar{width:200px;height:2px;background:rgba(212,160,23,.15);margin:16px auto 0;overflow:hidden;}
+.loading-fill{height:100%;background:var(--gd);animation:lf 1.4s ease-in-out infinite;}
+@keyframes lf{0%{width:0;margin-left:0}50%{width:60%}100%{width:0;margin-left:100%}}
+
+/* ERROR */
+#error-screen{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:60px;}
+#error-screen h2{font-family:'Bebas Neue',sans-serif;font-size:60px;letter-spacing:4px;color:var(--rd);}
+#error-screen p{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--mt);}
+
+/* ═══════════════════════
+   HERO — centered layout
+   ═══════════════════════ */
+.hero{position:relative;min-height:100vh;display:flex;align-items:stretch;overflow:hidden;padding-top:80px;}
+.h-left,.h-right{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;}
+.h-left{left:0;}.h-right{right:0;}
+.h-img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;filter:brightness(.25) saturate(.7) contrast(1.15);transition:filter .6s;}
+.hero:hover .h-img{filter:brightness(.32) saturate(.8) contrast(1.15);}
+.h-overlay-l{position:absolute;inset:0;background:linear-gradient(to right,rgba(8,8,8,.75) 0%,rgba(8,8,8,.05) 100%);}
+.h-overlay-r{position:absolute;inset:0;background:linear-gradient(to left,rgba(8,8,8,.75) 0%,rgba(8,8,8,.05) 100%);}
+/* gold seam */
+.hero::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent 0%,var(--gd) 25%,var(--gd) 75%,transparent 100%);opacity:.4;z-index:3;}
+.h-wm{position:absolute;bottom:50px;font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5.5vw,80px);letter-spacing:10px;color:rgba(245,240,232,.04);pointer-events:none;z-index:2;white-space:nowrap;}
+.h-wm.l{left:28px;}.h-wm.r{right:28px;}
+/* centre content */
+.h-center{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;min-height:calc(100vh - 80px);padding:80px 48px 100px;}
+.h-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(230,48,18,.12);border:1px solid rgba(230,48,18,.25);padding:7px 16px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--rd);text-transform:uppercase;margin-bottom:28px;}
+.sold-badge{background:var(--rd);color:#fff;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;padding:8px 16px;display:inline-block;margin-bottom:12px;}
+.h-vs{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,9vw,120px);color:var(--gd);line-height:1;letter-spacing:6px;text-shadow:0 0 80px rgba(212,160,23,.35);margin-bottom:6px;}
+.h-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,8vw,108px);line-height:.9;letter-spacing:4px;margin-bottom:48px;text-shadow:0 4px 40px rgba(0,0,0,.8);}
+.h-title .gold{color:var(--gd);}
+/* countdown inside hero */
+.h-cd{display:flex;align-items:center;gap:8px;margin-bottom:44px;flex-wrap:wrap;justify-content:center;}
+.cd-box{display:flex;flex-direction:column;align-items:center;background:rgba(8,8,8,.65);border:1px solid var(--br);padding:14px 22px;min-width:76px;}
+.cd-n{font-family:'Bebas Neue',sans-serif;font-size:46px;color:var(--gd);line-height:1;letter-spacing:2px;}
+.cd-l{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;margin-top:4px;}
+.cd-sep{font-family:'Bebas Neue',sans-serif;font-size:36px;color:rgba(212,160,23,.3);margin-bottom:14px;}
+/* meta strip */
+.h-meta{display:flex;align-items:center;background:rgba(8,8,8,.6);border:1px solid var(--br);margin-bottom:40px;flex-wrap:wrap;justify-content:center;}
+.h-mi{display:flex;flex-direction:column;padding:18px 32px;align-items:center;}
+.h-ml{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mt);text-transform:uppercase;margin-bottom:5px;}
+.h-mv{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;}
+.h-sep{width:1px;height:44px;background:var(--br);flex-shrink:0;}
+.h-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+.h-fade{position:absolute;bottom:0;left:0;right:0;height:140px;background:linear-gradient(to bottom,transparent,var(--bk));z-index:4;pointer-events:none;}
+
+/* ═══════════════════
+   STATS BAR
+   ═══════════════════ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+.stat{background:var(--cd);padding:44px 36px;text-align:center;border-top:3px solid transparent;transition:border-color .3s;}
+.stat:hover{border-top-color:var(--gd);}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:58px;color:var(--gd);letter-spacing:2px;line-height:1;}
+.stat-l{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mt);margin-top:8px;text-transform:uppercase;}
+
+/* ═══════════════════
+   ARTISTS
+   ═══════════════════ */
+.artists-section{background:var(--bk);}
+.artists-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;}
+.art-card{background:var(--cd);position:relative;overflow:hidden;min-height:540px;display:flex;flex-direction:column;justify-content:flex-end;padding:44px;}
+.art-bg{position:absolute;inset:0;background-size:cover;background-position:center top;filter:brightness(.32) contrast(1.1) saturate(.8);transition:filter .5s;}
+.art-card:hover .art-bg{filter:brightness(.42) contrast(1.1) saturate(.9);}
+.art-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.96) 0%,rgba(8,8,8,.2) 60%,transparent 100%);}
+.art-body{position:relative;z-index:2;}
+.art-tag{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--rd);text-transform:uppercase;display:inline-block;border:1px solid rgba(230,48,18,.3);padding:4px 10px;margin-bottom:14px;}
+.art-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,7vw,96px);letter-spacing:3px;line-height:.88;margin-bottom:8px;}
+.art-origin{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--mt);margin-bottom:28px;}
+.art-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.art-sn{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gl);letter-spacing:1px;}
+.art-sl{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;}
+
+/* ═══════════════════
+   GALLERY
+   ═══════════════════ */
+.gallery{padding:80px 60px;background:var(--dp);}
+.g-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:260px 260px;gap:3px;margin-top:44px;}
+.g-item{overflow:hidden;position:relative;background:var(--cd);}
+.g-item.tall{grid-row:span 2;}
+.g-img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.6) saturate(.9);transition:filter .4s,transform .5s;}
+.g-item:hover .g-img{filter:brightness(.85) saturate(1.1);transform:scale(1.04);}
+.g-cap{position:absolute;bottom:0;left:0;right:0;padding:16px 20px;background:linear-gradient(to top,rgba(8,8,8,.88),transparent);opacity:0;transition:opacity .3s;}
+.g-item:hover .g-cap{opacity:1;}
+.g-cap-txt{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gd);text-transform:uppercase;}
+
+/* ═══════════════════
+   SPONSORS
+   ═══════════════════ */
+.sponsors{padding:80px 60px;background:var(--bk);}
+.sp-wall{display:flex;flex-direction:column;gap:2px;margin-top:50px;}
+.sp-row{display:flex;gap:2px;}
+.sp-name{flex:1;background:var(--cd);padding:44px 48px;font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,6vw,96px);letter-spacing:4px;line-height:1;color:var(--wh);border-left:3px solid transparent;transition:background .25s,border-color .25s,color .25s;}
+.sp-name:hover{background:#171717;border-left-color:var(--gd);color:var(--gd);}
+.sp-tier-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--mt);text-transform:uppercase;margin-bottom:10px;display:block;}
+.sp-brand{display:block;}
+
+/* ═══════════════════
+   INFO GRID
+   ═══════════════════ */
+.info-head{padding:60px 60px 0;background:var(--dp);}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--dp);padding:0 60px 80px;}
+.info-card{background:var(--cd);padding:44px;}
+.info-card h3{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;margin-bottom:20px;color:var(--gd);}
+.info-row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:14px;gap:20px;}
+.info-row:last-child{border-bottom:none;}
+.info-row span:first-child{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;flex-shrink:0;}
+.info-row span:last-child{color:var(--wh);font-weight:500;text-align:right;}
+
+/* ═══════════════════
+   BOOKING CTA
+   ═══════════════════ */
+.book-cta{padding:80px 60px;background:var(--bk);text-align:center;border-top:1px solid var(--br);}
+.book-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,100px);line-height:.9;letter-spacing:2px;margin-bottom:16px;}
+.book-title span{color:var(--gd);}
+.book-sub{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--mt);margin-bottom:44px;}
+.book-btns-wrap{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.book-btn-main{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:22px 52px;text-decoration:none;cursor:none;transition:all .25s;background:var(--gd);color:var(--bk);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));}
+.book-btn-main:hover{background:var(--gl);transform:translateY(-3px);}
+.book-btn-p{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;}
+.book-btn-s{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;opacity:.6;}
+
+/* SINGLE ARTIST — full width hero */
+.hero.single-artist::before{display:none;}
+.hero.single-artist .h-right{display:none;}
+.hero.single-artist .h-left{width:100%;}
+
+@media(max-width:860px){
+  nav{padding:18px 24px;}
+  .nl li:not(:last-child){display:none;}
+  .h-center{padding:60px 20px 80px;}
+  .artists-grid{grid-template-columns:1fr;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .gallery,.sponsors,.info-head,.info-grid,.book-cta{padding-left:24px!important;padding-right:24px!important;}
+  .g-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .g-item.tall{grid-row:span 1;}
+  .h-mi{padding:14px 18px;}
+  .h-sep{height:32px;}
+  .cd-box{min-width:60px;padding:10px 12px;}
+  .cd-n{font-size:34px;}
+  .book-btns-wrap{flex-direction:column;align-items:center;}
+  .h-wm{display:none;}
+  footer{padding-left:24px;padding-right:24px;}
+  .info-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-inner">
+    <h2>SYNQ</h2>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+  </div>
+</div>
+
+<div id="error-screen" style="display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px;text-align:center;">
+  <h2 style="font-family:'Bebas Neue',sans-serif;font-size:60px;letter-spacing:4px;color:var(--rd);">EVENT NOT FOUND</h2>
+  <p style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--mt);">This event may have been removed or the link is incorrect.</p>
+  <a href="index.html" style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gd);text-decoration:none;border:1px solid var(--br);padding:12px 24px;">← View All Events</a>
+</div>
+
+<div class="dot" id="dot"></div>
+<div class="ring" id="ring"></div>
+
+<nav>
+  <a class="logo" href="index.html"><img src="synq-logo.jpeg" alt="SYNQ"/></a>
+  <ul class="nl">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="index.html" onclick="sessionStorage.setItem('synq_goto','ev')">Events</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><a href="#" id="nav-book" class="cta">Book Now</a></li>
+  </ul>
+</nav>
+
+<!-- All sections rendered by JS -->
+<div id="event-content" style="display:none;">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="h-left" id="hero-left">
+      <img class="h-img" id="hero-img-left" src="" alt=""/>
+      <div class="h-overlay-l"></div>
+      <div class="h-wm l" id="wm-left"></div>
+    </div>
+    <div class="h-right" id="hero-right">
+      <img class="h-img" id="hero-img-right" src="" alt=""/>
+      <div class="h-overlay-r"></div>
+      <div class="h-wm r" id="wm-right"></div>
+    </div>
+
+    <div class="h-center">
+      <div id="sold-badge" class="sold-badge" style="display:none;">● SOLD OUT</div>
+      <div class="h-badge"><span class="ldot"></span>&nbsp;<span id="hero-badge">Upcoming</span></div>
+      <div class="h-vs" id="hero-vs" style="display:none;">×</div>
+      <h1 class="h-title" id="hero-title"></h1>
+
+      <!-- Countdown inside hero -->
+      <div class="h-cd">
+        <div class="cd-box"><span class="cd-n" id="cd-d">--</span><span class="cd-l">Days</span></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-box"><span class="cd-n" id="cd-h">--</span><span class="cd-l">Hours</span></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-box"><span class="cd-n" id="cd-m">--</span><span class="cd-l">Mins</span></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-box"><span class="cd-n" id="cd-s">--</span><span class="cd-l">Secs</span></div>
+      </div>
+
+      <div class="h-meta">
+        <div class="h-mi"><span class="h-ml">Date</span><span class="h-mv" id="meta-date"></span></div>
+        <div class="h-sep"></div>
+        <div class="h-mi"><span class="h-ml">Venue</span><span class="h-mv" id="meta-venue"></span></div>
+        <div class="h-sep"></div>
+        <div class="h-mi"><span class="h-ml">City</span><span class="h-mv" id="meta-city"></span></div>
+        <div class="h-sep"></div>
+        <div class="h-mi"><span class="h-ml">Doors</span><span class="h-mv" id="meta-doors"></span></div>
+        <div class="h-sep"></div>
+        <div class="h-mi"><span class="h-ml">Audience</span><span class="h-mv" id="meta-cap"></span></div>
+      </div>
+
+      <div class="h-btns">
+        <a href="#" id="book-btn-hero" class="pbtn">Book Tickets ↗</a>
+      </div>
+    </div>
+
+    <div class="h-fade"></div>
+  </section>
+
+  <!-- STATS BAR (populated dynamically if event has stats) -->
+  <div class="stats fade" id="stats-bar" style="display:none;">
+    <div class="stat"><div class="stat-n" id="stat-1-n"></div><div class="stat-l" id="stat-1-l"></div></div>
+    <div class="stat"><div class="stat-n" id="stat-2-n"></div><div class="stat-l" id="stat-2-l"></div></div>
+    <div class="stat"><div class="stat-n" id="stat-3-n"></div><div class="stat-l" id="stat-3-l"></div></div>
+    <div class="stat"><div class="stat-n" id="stat-4-n"></div><div class="stat-l" id="stat-4-l"></div></div>
+  </div>
+
+  <!-- ARTISTS -->
+  <section class="artists-section fade" id="artists-section">
+    <div class="artists-grid" id="artists-grid"></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="gallery fade" id="gallery-section" style="display:none;">
+    <div class="lbl">Moments</div>
+    <h2 class="big">PHOTOS &amp; <span style="color:var(--gd)">MOMENTS</span></h2>
+    <div class="g-grid" id="gallery-grid"></div>
+  </section>
+
+  <!-- SPONSORS -->
+  <section class="sponsors fade" id="sponsors-section" style="display:none;">
+    <div class="lbl">Partners</div>
+    <h2 class="big">OUR <span style="color:var(--gd)">SPONSORS</span></h2>
+    <div class="sp-wall" id="sponsors-wall"></div>
+  </section>
+
+  <!-- INFO -->
+  <div class="info-head fade">
+    <div class="lbl">Event Info</div>
+    <h2 class="big" style="margin-bottom:40px;">KNOW BEFORE <span style="color:var(--gd)">YOU GO</span></h2>
+  </div>
+  <div class="info-grid fade">
+    <div class="info-card">
+      <h3>Event Details</h3>
+      <div id="info-rows"></div>
+    </div>
+    <div class="info-card">
+      <h3>Get Tickets</h3>
+      <p class="txt" id="event-desc" style="margin-bottom:32px;font-size:13px;line-height:1.7;"></p>
+      <a href="#" id="book-btn-info" class="pbtn" style="display:inline-flex;">Book Tickets ↗</a>
+    </div>
+  </div>
+
+  <!-- BOOKING CTA -->
+  <div class="book-cta fade">
+    <div class="book-title">SECURE YOUR <span>SPOT</span></div>
+    <div class="book-sub">// Limited tickets available — don't miss out</div>
+    <div class="book-btns-wrap">
+      <a href="#" id="book-btn-cta" class="book-btn-main">
+        <span class="book-btn-p" id="book-btn-cta-label">Book Tickets ↗</span>
+        <span class="book-btn-s">via official platform</span>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="fl">SYNQ<span> WAVE</span></div>
+    <div class="fcp">© 2026 SYNQ Wave.</div>
+    <ul class="fli"><li><a href="#">Instagram</a></li><li><a href="#">YouTube</a></li></ul>
+  </footer>
+
+</div><!-- /event-content -->
+
+<script>
+const SUPABASE_URL = 'https://ikfmdbuvptsxpctngodc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_A0MkIy8q4CNWhbiXU82Qjw_W2oyxUyX';
+
+// ── Read event id from URL ────────────────────────
+const params  = new URLSearchParams(window.location.search);
+const eventId = params.get('id');
+
+// ── Fetch event by slug OR by id ──────────────────
+async function fetchEvent(id) {
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/events?id=eq.${encodeURIComponent(id)}&limit=1`, {
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+  });
+  let rows = await res.json();
+  if (rows && rows.length) return rows[0];
+
+  res = await fetch(`${SUPABASE_URL}/rest/v1/events?slug=eq.${encodeURIComponent(id)}&limit=1`, {
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+  });
+  rows = await res.json();
+  if (rows && rows.length) return rows[0];
+
+  return null;
+}
+
+// ── Render the page with event data ──────────────
+function renderEvent(ev) {
+  const artists  = typeof ev.artists  === 'string' ? JSON.parse(ev.artists  || '[]') : (ev.artists  || []);
+  const sponsors = typeof ev.sponsors === 'string' ? JSON.parse(ev.sponsors || '[]') : (ev.sponsors || []);
+  const gallery  = typeof ev.gallery  === 'string' ? JSON.parse(ev.gallery  || '[]') : (ev.gallery  || []);
+
+  // Page title + meta
+  document.title = `${ev.name} — SYNQ Wave`;
+  document.getElementById('meta-desc').content = ev.description || ev.name;
+
+  // Hero title — split into 2 lines, gold second half
+  const parts = (ev.name || '').trim().split(' ');
+  const half  = Math.ceil(parts.length / 2);
+  document.getElementById('hero-title').innerHTML =
+    `${parts.slice(0,half).join(' ')}<br><span class="gold">${parts.slice(half).join(' ')}</span>`;
+
+  // Hero date badge
+  const d = ev.date ? new Date(ev.date) : null;
+  const dateShort   = d ? d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : '';
+  const dateLong    = d ? d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : '';
+  const dateDisplay = d ? d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}).toUpperCase() : '';
+
+  document.getElementById('hero-badge').textContent =
+    ev.status === 'soldout' ? 'Sold Out' :
+    ev.status === 'past'    ? 'Past Event' :
+    `Upcoming · ${dateShort}`;
+
+  if (ev.status === 'soldout') document.getElementById('sold-badge').style.display = 'block';
+
+  // Hero meta strip
+  document.getElementById('meta-date').textContent   = dateDisplay;
+  document.getElementById('meta-venue').textContent  = ev.venue  || '';
+  document.getElementById('meta-city').textContent   = ev.city   || '';
+  document.getElementById('meta-doors').textContent  = ev.doors  || '';
+  document.getElementById('meta-cap').textContent    = ev.capacity || '';
+
+  // Booking buttons
+  const bookLink  = ev.booking_link || '#';
+  const bookLabel = ev.booking_platform || 'Book Tickets ↗';
+  document.getElementById('book-btn-hero').href         = bookLink;
+  document.getElementById('book-btn-hero').textContent  = bookLabel;
+  document.getElementById('book-btn-info').href         = bookLink;
+  document.getElementById('book-btn-info').textContent  = bookLabel;
+  document.getElementById('book-btn-cta').href          = bookLink;
+  document.getElementById('book-btn-cta-label').textContent = bookLabel;
+  document.getElementById('nav-book').href              = bookLink;
+
+  // Countdown target
+  if (ev.date && ev.doors) {
+    const [h,m] = (ev.doors + ':00').split(':');
+    window._evTarget = new Date(`${ev.date}T${h.padStart(2,'0')}:${m.padStart(2,'0')}:00`);
+  }
+
+  // Artists
+  const ag = document.getElementById('artists-grid');
+  if (artists.length) {
+    // Single artist → full width card; 2+ → 2-col grid (already CSS default)
+    if (artists.length === 1) {
+      ag.style.gridTemplateColumns = '1fr';
+    }
+
+    ag.innerHTML = artists.map(a => `
+      <div class="art-card">
+        <div class="art-bg" style="background-image:url('${a.image||''}'),url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&auto=format&fit=crop');"></div>
+        <div class="art-body">
+          <div class="art-tag">${a.tag||''}</div>
+          <div class="art-name">${a.name||''}</div>
+          <div class="art-origin">${a.origin||''}</div>
+          <div class="art-stats">
+            ${a.s1v?`<div><div class="art-sn">${a.s1v}</div><div class="art-sl">${a.s1l}</div></div>`:''}
+            ${a.s2v?`<div><div class="art-sn">${a.s2v}</div><div class="art-sl">${a.s2l}</div></div>`:''}
+            ${a.s3v?`<div><div class="art-sn">${a.s3v}</div><div class="art-sl">${a.s3l}</div></div>`:''}
+            ${a.s4v?`<div><div class="art-sn">${a.s4v}</div><div class="art-sl">${a.s4l}</div></div>`:''}
+          </div>
+        </div>
+      </div>`).join('');
+
+    // Hero images — always just first 2 slots (hero is a 2-panel design)
+    if (artists[0]) {
+      document.getElementById('hero-img-left').src   = artists[0].hero_image || artists[0].image || '';
+      document.getElementById('wm-left').textContent = artists[0].name  || '';
+    }
+    if (artists[1]) {
+      document.getElementById('hero-img-right').src   = artists[1].hero_image || artists[1].image || '';
+      document.getElementById('wm-right').textContent = artists[1].name  || '';
+      document.getElementById('hero-vs').style.display = '';
+      // For 3+ artists, replace × with the total artist count label
+      if (artists.length > 2) {
+        document.getElementById('hero-vs').textContent = `+${artists.length - 2} more`;
+        document.getElementById('hero-vs').style.fontSize = 'clamp(20px,3vw,36px)';
+        document.getElementById('hero-vs').style.letterSpacing = '3px';
+      }
+    } else {
+      // Single artist — full width hero
+      document.getElementById('hero').classList.add('single-artist');
+    }
+
+    // Stats bar — derive from first 2 artists combined following if available
+    const statsBar = document.getElementById('stats-bar');
+    const combined = artists.reduce((acc, a) => {
+      ['s1v','s2v','s3v','s4v'].forEach((k,i) => { if (a[k]) acc.push({v:a[k], l:a[['s1l','s2l','s3l','s4l'][i]]||''}); });
+      return acc;
+    }, []);
+    if (combined.length >= 4) {
+      for (let i=1;i<=4;i++) {
+        document.getElementById(`stat-${i}-n`).textContent = combined[i-1].v;
+        document.getElementById(`stat-${i}-l`).textContent = combined[i-1].l;
+      }
+      statsBar.style.display = '';
+    }
+  }
+
+  // Gallery
+  const gGrid   = document.getElementById('gallery-grid');
+  const gImages = gallery.filter(Boolean);
+  if (gImages.length) {
+    gGrid.innerHTML = gImages.map((src,i) => `
+      <div class="g-item${i===0?' tall':''}">
+        <img class="g-img" src="${src}" alt="Gallery ${i+1}" loading="lazy"/>
+        <div class="g-cap"><div class="g-cap-txt">Gallery</div></div>
+      </div>`).join('');
+    document.getElementById('gallery-section').style.display = '';
+  }
+
+  // Sponsors
+  if (sponsors.length) {
+    const tiers = {}, tierOrder = [];
+    sponsors.forEach(s => {
+      if (!tiers[s.tier]) { tiers[s.tier]=[]; tierOrder.push(s.tier); }
+      if (s.name) tiers[s.tier].push(s.name);
+    });
+    document.getElementById('sponsors-wall').innerHTML = tierOrder.map(tier =>
+      `<div class="sp-row">${tiers[tier].map(name =>
+        `<div class="sp-name"><span class="sp-tier-label">// ${tier}</span><span class="sp-brand">${name}</span></div>`
+      ).join('')}</div>`
+    ).join('');
+    document.getElementById('sponsors-section').style.display = '';
+  }
+
+  // Info rows
+  document.getElementById('info-rows').innerHTML = `
+    <div class="info-row"><span>Date</span><span>${dateLong}</span></div>
+    <div class="info-row"><span>Doors Open</span><span>${ev.doors||'—'}</span></div>
+    <div class="info-row"><span>Show Starts</span><span>${ev.show_start||'—'}</span></div>
+    <div class="info-row"><span>Venue</span><span>${ev.venue||''}${ev.city?', '+ev.city:''}</span></div>
+    <div class="info-row"><span>Capacity</span><span>${ev.capacity||'—'}</span></div>
+    <div class="info-row"><span>Age Policy</span><span>${ev.age_policy||'—'}</span></div>`;
+
+  document.getElementById('event-desc').textContent = ev.description || '';
+}
+
+// ── Init ──────────────────────────────────────────
+async function init() {
+  if (!eventId) {
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('error-screen').style.display = 'flex';
+    return;
+  }
+
+  try {
+    const ev = await fetchEvent(eventId);
+    if (!ev || ev.status === 'draft') {
+      document.getElementById('loading-screen').style.display = 'none';
+      document.getElementById('error-screen').style.display = 'flex';
+      return;
+    }
+    renderEvent(ev);
+    document.getElementById('event-content').style.display = '';
+    document.getElementById('loading-screen').classList.add('done');
+    setTimeout(() => document.getElementById('loading-screen').style.display = 'none', 500);
+    initCountdown();
+    initFade();
+
+    // Apply saved social links to footer
+    try {
+      const s = JSON.parse(localStorage.getItem('synq_site_settings') || '{}');
+      document.querySelectorAll('.fli a').forEach(a => {
+        const txt = a.textContent.trim().toLowerCase();
+        if (txt === 'instagram' && s.instagram) { a.href = s.instagram; a.target = '_blank'; }
+        if (txt === 'youtube'   && s.youtube)   { a.href = s.youtube;   a.target = '_blank'; }
+      });
+    } catch(e) {}
+  } catch(e) {
+    console.error(e);
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('error-screen').style.display = 'flex';
+  }
+}
+
+// ── Countdown ─────────────────────────────────────
+function initCountdown() {
+  function tick() {
+    const target = window._evTarget;
+    if (!target) return;
+    const diff = target - new Date();
+    if (diff <= 0) {
+      ['cd-d','cd-h','cd-m','cd-s'].forEach(id => document.getElementById(id).textContent = '00');
+      return;
+    }
+    document.getElementById('cd-d').textContent = String(Math.floor(diff/86400000)).padStart(2,'0');
+    document.getElementById('cd-h').textContent = String(Math.floor(diff%86400000/3600000)).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(Math.floor(diff%3600000/60000)).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(Math.floor(diff%60000/1000)).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+// ── Scroll fade ───────────────────────────────────
+function initFade() {
+  const obs = new IntersectionObserver(entries =>
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); }),
+    { threshold: .08 }
+  );
+  document.querySelectorAll('.fade').forEach(el => obs.observe(el));
+}
+
+// ── Cursor ────────────────────────────────────────
+(function() {
+  const dot  = document.getElementById('dot');
+  const ring = document.getElementById('ring');
+  document.addEventListener('mousemove', e => {
+    dot.style.transform  = `translate(${e.clientX - 4.5}px,${e.clientY - 4.5}px)`;
+    ring.style.transform = `translate(${e.clientX - 17}px,${e.clientY - 17}px)`;
+  });
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest('a,button');
+    if (el) { ring.style.width='54px'; ring.style.height='54px'; }
+    else    { ring.style.width='34px'; ring.style.height='34px'; }
+  });
+})();
+
+init();
+</script>
+</body>
+</html>
